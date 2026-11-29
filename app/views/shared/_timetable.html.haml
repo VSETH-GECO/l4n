@@ -13,6 +13,8 @@
   categories = timetable.timetable_categories.order(order: :asc).to_a
   layout = Services::TimetableLayout.new(start_datetime: timetable.lan_party.event_start, end_datetime: timetable.lan_party.event_end, entries: entries)
   grid_columns = categories.map { |category| "[category-#{category.id}] 1fr" }.join(' ')
+  # The labels of the LAN party markers replace the hour labels there
+  marker_lines = [layout.lan_party_start_line, layout.lan_party_end_line]
 
 .schedule{ class: ('schedule-editable' if editable),
            style: "grid-template-rows: #{layout.grid_template_rows}; grid-template-columns: [times] 6em #{grid_columns};" }
@@ -41,8 +43,9 @@
           - else
             = "#{row.time.strftime('%H:%M')} – #{row.end_time.strftime('%H:%M')} · #{_('Timetable|Nothing scheduled')}"
     - elsif row.full_hour?
-      %span.time-slot{ style: "grid-row: time-#{row.time.to_i} / span 2;" }
-        = row.time.strftime('%H:%M')
+      - unless marker_lines.include?("end-#{row.time.to_i}") && !layout.rows[index - 1]&.day?
+        %span.time-slot{ style: "grid-row: time-#{row.time.to_i} / span 2;" }
+          = row.time.strftime('%H:%M')
       -# A day or gap row right above already draws this line with its border
       - unless index.positive? && (layout.rows[index - 1].day? || layout.rows[index - 1].gap?)
         .time-line{ style: "grid-row: time-#{row.time.to_i};" }
@@ -74,10 +77,11 @@
           = delete_button entry, namespace: %i[admin], icon_only: true, size: :sm
 
   -# After the entries, such that the markers are drawn on top of them
-  .lan-party-marker.lan-party-marker-start{ style: "grid-row: #{layout.lan_party_start_line};" }
-    %span.lan-party-marker-label
-      = "#{_('Timetable|LAN party starts')} · #{l(timetable.lan_party.event_start, format: '%a %H:%M')}"
-  .lan-party-marker.lan-party-marker-end{ style: "grid-row: #{layout.lan_party_end_line};" }
-    %span.lan-party-marker-label
-      = "#{_('Timetable|LAN party ends')} · #{l(timetable.lan_party.event_end, format: '%a %H:%M')}"
+  - lan_party = timetable.lan_party
+  .lan-party-marker{ style: "grid-row: #{layout.lan_party_start_line};" }
+    %span.lan-party-marker-label{ title: "#{_('Timetable|LAN party starts')} · #{l(lan_party.event_start, format: '%a %H:%M')}" }
+      = "#{_('Timetable|Start')} #{lan_party.event_start.strftime('%H:%M')}"
+  .lan-party-marker{ style: "grid-row: #{layout.lan_party_end_line};" }
+    %span.lan-party-marker-label{ title: "#{_('Timetable|LAN party ends')} · #{l(lan_party.event_end, format: '%a %H:%M')}" }
+      = "#{_('Timetable|End')} #{lan_party.event_end.strftime('%H:%M')}"
 -# haml-lint:enable InlineStyles

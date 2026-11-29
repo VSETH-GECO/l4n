@@ -1292,10 +1292,12 @@
     "TimetableEntry|Must not be earlier than %{time}": "Must not be earlier than %{time}",
     "TimetableEntry|Must not be later than %{time}": "Must not be later than %{time}",
     "TimetableEntry|Title": "Title",
+    "Timetable|End": "End",
     "Timetable|LAN party ends": "LAN party ends",
     "Timetable|LAN party starts": "LAN party starts",
     "Timetable|No timetable available": "No timetable available",
     "Timetable|Nothing scheduled": "Nothing scheduled",
+    "Timetable|Start": "Start",
     "Tournament": [
         "Tournament",
         "Tournaments"

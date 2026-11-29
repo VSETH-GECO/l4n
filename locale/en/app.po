@@ -3632,6 +3632,9 @@ msgstr "Must not be later than %{time}"
 msgid "TimetableEntry|Title"
 msgstr "Title"
 
+msgid "Timetable|End"
+msgstr "End"
+
 msgid "Timetable|LAN party ends"
 msgstr "LAN party ends"
 
@@ -3643,6 +3646,9 @@ msgstr "No timetable available"
 
 msgid "Timetable|Nothing scheduled"
 msgstr "Nothing scheduled"
+
+msgid "Timetable|Start"
+msgstr "Start"
 
 msgid "Tournament"
 msgid_plural "Tournaments"

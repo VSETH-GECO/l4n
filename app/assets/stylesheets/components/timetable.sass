@@ -162,8 +162,8 @@ a.entry
   grid-column: 2 / -1
   background-color: rgb(0 0 0 / 40%)
 
-// Lines at the start and the end of the LAN party. The labels are on the inner
-// side, such that they stay visible at the top and the bottom of the grid.
+// Lines at the start and the end of the LAN party. The labels are in the hour
+// column, which never holds entries, and replace the hour labels there.
 .lan-party-marker
   // The admin panel has no accent color
   --marker-color: var(--l4n-accent-color, var(--bs-primary))
@@ -176,21 +176,21 @@ a.entry
 
 .lan-party-marker-label
   position: absolute
-  right: .5rem
-  padding: .0625rem .5rem
+  top: 0
+  left: .25rem
+  // Within the hour column, which is 6em wide in the font size of the grid
+  max-width: calc(6rem - .5rem)
+  overflow: hidden
+  padding: .0625rem .375rem
+  border-radius: 0 0 .25rem .25rem
   background-color: var(--marker-color)
   color: var(--l4n-button-text-color, white)
   font-size: .75rem
   font-weight: 600
+  text-overflow: ellipsis
   white-space: nowrap
-
-.lan-party-marker-start .lan-party-marker-label
-  top: 0
-  border-radius: 0 0 .25rem .25rem
-
-.lan-party-marker-end .lan-party-marker-label
-  bottom: 0
-  border-radius: .25rem .25rem 0 0
+  // For the tooltip with the full text
+  pointer-events: auto
 
 // Edit and delete buttons in the admin panel, in the top right corner
 .schedule-editable
