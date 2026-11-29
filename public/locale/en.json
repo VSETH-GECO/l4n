@@ -1294,6 +1294,7 @@
     "TimetableEntry|Title": "Title",
     "Timetable|End datetime": "End datetime",
     "Timetable|No timetable available": "No timetable available",
+    "Timetable|Nothing scheduled": "Nothing scheduled",
     "Timetable|Start datetime": "Start datetime",
     "Tournament": [
         "Tournament",

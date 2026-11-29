@@ -1,0 +1,67 @@
+-# Timetable grid, used by the public timetable and the admin panel.
+-#
+-# Locals:
+-#   timetable: Timetable with times set
+-#   editable:  Whether to show the edit and delete buttons of the admin panel
+-# haml-lint:disable InlineStyles
+:ruby
+  editable = local_assigns.fetch(:editable, false)
+  edit_categories = editable && can?(:manage, TimetableCategory)
+  edit_entries = editable && can?(:manage, TimetableEntry)
+  entries = timetable.timetable_entries.order(:entry_start).to_a
+  categories = timetable.timetable_categories.order(order: :asc).to_a
+  layout = Services::TimetableLayout.new(start_datetime: timetable.start_datetime, end_datetime: timetable.end_datetime, entries: entries)
+  grid_columns = categories.map { |category| "[category-#{category.id}] 1fr" }.join(' ')
+
+.schedule{ class: ('schedule-editable' if editable),
+           style: "grid-template-rows: #{layout.grid_template_rows}; grid-template-columns: [times] 6em #{grid_columns};" }
+  %span.date-slot{ style: 'grid-row: categories; grid-column: times;' }
+    = l(layout.first_date, format: '%a, %d. %b')
+
+  - categories.each do |category|
+    .category-slot{ style: "grid-column: category-#{category.id}; grid-row: categories;", title: category.name }
+      %span.text-truncate= category.name
+      - if edit_categories
+        .category-actions
+          = edit_button category, namespace: %i[admin], icon_only: true, size: :sm
+          = delete_button category, namespace: %i[admin], icon_only: true, size: :sm
+    .column-line{ style: "grid-column: category-#{category.id};" }
+
+  - layout.rows.each_with_index do |row, index|
+    - if row.day?
+      .day-line{ style: "grid-row: day-#{row.time.to_i};" }
+      %span.date-slot{ style: "grid-row: day-#{row.time.to_i}; grid-column: times;" }
+        = l(row.time.to_date, format: '%a, %d. %b')
+    - elsif row.gap?
+      .gap-line{ style: "grid-row: gap-#{row.time.to_i};" }
+        %span.gap-label
+          = "#{row.time.strftime('%H:%M')} – #{row.end_time.strftime('%H:%M')} · #{_('Timetable|Nothing scheduled')}"
+    - elsif row.full_hour?
+      %span.time-slot{ style: "grid-row: time-#{row.time.to_i} / span 2;" }
+        = row.time.strftime('%H:%M')
+      -# A day or gap row right above already draws this line with its border
+      - unless index.positive? && (layout.rows[index - 1].day? || layout.rows[index - 1].gap?)
+        .time-line{ style: "grid-row: time-#{row.time.to_i};" }
+
+  - entries.each do |entry|
+    :ruby
+      lane, lanes = layout.entry_lane(entry)
+      # In the admin panel, entries hold buttons and thus can't be links themselves
+      link_options = editable ? {} : timetable_entry_link_options(entry)
+    = content_tag(link_options.any? ? :a : :div,
+                  class: 'entry',
+                  title: entry.title,
+                  style: "grid-column: category-#{entry.timetable_category_id}; grid-row: #{layout.entry_grid_row(entry)}; --lane: #{lane}; --lanes: #{lanes};",
+                  **link_options) do
+      .entry-title
+        = entry.title
+        - if link_options[:target]
+          = icon %w[fas fa-arrow-up-right-from-square], classes: %w[entry-icon]
+        - elsif editable && entry.link.present?
+          %span{ title: entry.link }= icon %w[fas fa-link], classes: %w[entry-icon]
+      .entry-time= "#{entry.entry_start.strftime('%H:%M')} – #{entry.entry_end.strftime('%H:%M')}"
+      - if edit_entries
+        .entry-actions
+          = edit_button entry, namespace: %i[admin], icon_only: true, size: :sm
+          = delete_button entry, namespace: %i[admin], icon_only: true, size: :sm
+-# haml-lint:enable InlineStyles

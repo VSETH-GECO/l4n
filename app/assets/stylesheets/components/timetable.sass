@@ -1,87 +1,160 @@
-.schedule
-  display: grid
+// Timetable grid (shared/_timetable), used by the public timetable and the
+// admin panel. The grid rows are computed by Services::TimetableLayout.
 
-.time-line,
-.time-slot
-  display: block !important
+// Cards have `overflow: hidden`, which would make the card the scroll container
+// of the sticky header. As the card itself never scrolls, the header would then
+// be offset by its `top` instead of sticking to the viewport. `clip` cuts off
+// the content just the same without creating a scroll container.
+.card.timetable-card
+  overflow: clip
 
-.category-slot
-  position: sticky
-  background-color: $white
-  border-bottom: 1px solid grey
-  border-left: 1px solid grey
+  @include media-breakpoint-down(md)
+    overflow: auto
 
-.initial-date-slot
-  position: sticky
-  background-color: $white
-  border-bottom: 1px solid grey
-  display: flex
-  align-items: flex-end
-
-.date-slot
-  position: sticky
-  background-color: white
-
-@include media-breakpoint-up(md)
-  .initial-date-slot,
-  .category-slot
-    top: 56px
-
-  .date-slot
-    top: 70px
-
+// Not timetable specific, but other cards on small screens (e.g. the datagrids of
+// the admin panel) may rely on it
 @include media-breakpoint-down(md)
-  .initial-date-slot,
-  .category-slot,
-  .date-slot
-    position: relative
-
-  .category-slot
-    min-width: 150px
-
   .card
     overflow-x: auto
 
+.schedule
+  --timetable-header-height: 2.5rem
+  --timetable-header-bg: var(--l4n-card-bg-color, var(--l4n-admin-card-bg-color, var(--bs-body-bg)))
+  display: grid
+
+// == Header ======================================================================
+.category-slot,
+.date-slot
+  position: sticky
+  // The admin panel has no navbar and doesn't define the variable
+  top: var(--l4n-navbar-height, 0px)
+  border-bottom: 1px solid grey
+
+  @include media-breakpoint-down(md)
+    position: relative
+    top: 0
+
+.category-slot
+  z-index: 1
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: .5rem
+  overflow: hidden
+  padding: 0 1rem
+  background-color: var(--timetable-header-bg)
+  border-left: 1px solid grey
+  font-size: 1.25rem
+
+  @include media-breakpoint-down(md)
+    min-width: 150px
+
+.category-actions
+  display: flex
+  flex-shrink: 0
+  gap: .25rem
+
+// Date in the header and in the day rows. The ones of the day rows stick to the
+// header while scrolling, covering the previous day.
+.date-slot
+  z-index: 2
+  display: flex
+  align-items: center
+  padding: 0 .5rem
+  background-color: var(--bs-tertiary-bg)
+  font-size: .875rem
+  font-weight: 600
+  white-space: nowrap
+
+// == Grid lines and rows =========================================================
 .time-slot
   grid-column: times
   min-height: 1rem
+  padding-left: .5rem
 
 .time-line
   grid-column: 1 / -1
   height: 1px
   border-bottom: 1px solid grey
-  width: 100%
-  display: none
 
 .column-line
   grid-row: 1 / -1
   width: 1px
-  border-left: 1px solid grey
   height: 100%
+  border-left: 1px solid grey
 
-.category-slot
-  @extend .px-3
-  @extend .py-1
-  font-size: 1.25rem
+.day-line
+  grid-column: 1 / -1
+  background-color: var(--bs-tertiary-bg)
+  border-top: 2px solid grey
+  border-bottom: 1px solid grey
+
+.gap-line
+  grid-column: 1 / -1
   display: flex
-  justify-content: space-between
+  align-items: center
+  justify-content: center
+  min-height: 2.5rem
+  border-top: 1px dashed grey
+  border-bottom: 1px dashed grey
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(128, 128, 128, .2) 6px 12px)
 
+.gap-label
+  padding: .125rem .75rem
+  border-radius: 1rem
+  background-color: var(--timetable-header-bg)
+  color: var(--bs-secondary-color)
+  font-size: .8125rem
+
+// == Entries =====================================================================
+// --lane and --lanes are set per entry, see Services::TimetableLayout#entry_lane
 .entry
-  @extend .px-3
-  @extend .py-2
-  background-color: $secondary
-  color: white
-  margin-top: 1px
+  --entry-gap: 2px
   display: flex
-  justify-content: space-between
-  border-left: 1px solid black
+  flex-direction: column
+  overflow: hidden
+  width: calc(100% / var(--lanes) - var(--entry-gap))
+  margin: var(--entry-gap) 0 0 calc(100% * var(--lane) / var(--lanes) + var(--entry-gap) / 2)
+  padding: .375rem .75rem
+  background-color: $secondary
+  border-left: 3px solid tint-color($secondary, 45%)
+  border-radius: .25rem
+  color: white
+  text-decoration: none
 
-.entry-title,
-.entry-time
-  display: block
+a.entry
+  transition: background-color .15s ease-in-out
+
+  &:hover,
+  &:focus-visible
+    background-color: shade-color($secondary, 25%)
+    color: white
 
 .entry-title
-  a
-    color: white
-    text-decoration-style: dotted
-    text-decoration-line: underline
+  font-weight: 600
+  line-height: 1.25
+  overflow-wrap: anywhere
+
+.entry-icon
+  margin-left: .35em
+  font-size: .75em
+  opacity: .8
+
+.entry-time
+  font-size: .8125rem
+  opacity: .85
+
+// Edit and delete buttons in the admin panel, in the top right corner
+.schedule-editable
+  .entry
+    position: relative
+
+  .entry-title
+    padding-right: 5rem
+
+  .entry-actions
+    position: absolute
+    top: .25rem
+    right: .25rem
+    display: flex
+    gap: .25rem

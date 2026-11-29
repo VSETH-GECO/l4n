@@ -3631,6 +3631,9 @@ msgstr "End datetime"
 msgid "Timetable|No timetable available"
 msgstr "No timetable available"
 
+msgid "Timetable|Nothing scheduled"
+msgstr "Nothing scheduled"
+
 msgid "Timetable|Start datetime"
 msgstr "Start datetime"
 
