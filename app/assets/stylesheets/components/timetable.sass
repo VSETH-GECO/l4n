@@ -44,10 +44,11 @@
   padding: 0 1rem
   background-color: var(--timetable-bg)
   border-left: 1px solid grey
-  font-size: 1.25rem
+  font-size: 1rem
 
+  // Per lane, see Services::TimetableLayout#category_lanes
   @include media-breakpoint-down(md)
-    min-width: 150px
+    min-width: calc(var(--lanes, 1) * 150px)
 
 .category-actions
   display: flex
@@ -120,7 +121,8 @@
 
 // == Entries =====================================================================
 // --lane, --lanes and --title-lines are set per entry, see
-// Services::TimetableLayout#entry_lane and TimetableHelper#timetable_entry_title_lines.
+// Services::TimetableLayout#entry_lane and #category_lanes and
+// TimetableHelper#timetable_entry_title_lines.
 // The sizes in rem used to compute the latter are mirrored in TimetableHelper.
 .entry
   --entry-gap: .125rem
@@ -154,8 +156,9 @@ a.entry
   flex-shrink: 1
   min-height: 0
   overflow: hidden
+  font-size: .875rem
   font-weight: 600
-  line-height: 1.25rem
+  line-height: 1.125rem
   overflow-wrap: break-word
   hyphens: auto
 
@@ -166,8 +169,8 @@ a.entry
 
 .entry-time
   flex-shrink: 0
-  font-size: .8125rem
-  line-height: 1.125rem
+  font-size: .75rem
+  line-height: 1rem
   opacity: .85
 
 // Margins before the start and after the end of the LAN party, drawn over the

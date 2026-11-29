@@ -141,6 +141,19 @@ module Unit
         assert_equal([4, 11], entries.map { |e| layout.entry_slots(e) })
       end
 
+      def test_columns_are_widened_by_their_most_lanes
+        entries = [
+          entry('2026-10-30 18:00', '2026-10-30 20:00', 1),
+          entry('2026-10-30 19:00', '2026-10-30 21:00', 1),
+          entry('2026-10-30 19:30', '2026-10-30 20:30', 1),
+          entry('2026-10-30 22:00', '2026-10-30 23:00', 1),
+          entry('2026-10-30 18:00', '2026-10-30 19:00', 2)
+        ]
+        layout = build_layout(entries)
+
+        assert_equal [3, 1, 1], [layout.category_lanes(1), layout.category_lanes(2), layout.category_lanes(3)]
+      end
+
       def test_short_gaps_are_kept
         layout = build_layout([entry('2026-10-30 14:00', '2026-10-30 15:00'), entry('2026-10-30 17:00', '2026-10-30 18:00')],
                               from: '2026-10-30 14:00', to: '2026-10-30 18:00')
@@ -184,7 +197,8 @@ module Unit
         entries = [entry('2026-10-30 18:00', '2026-10-30 19:00'), entry('2026-10-30 19:00', '2026-10-30 20:00')]
         layout = build_layout(entries)
 
-        assert_equal([[0, 1], [0, 1]], entries.map { |e| layout.entry_lane(e) })
+        assert_equal([0, 0], entries.map { |e| layout.entry_lane(e) })
+        assert_equal 1, layout.category_lanes(1)
       end
 
       def test_overlapping_entries_are_split_into_lanes
@@ -192,12 +206,13 @@ module Unit
           entry('2026-10-30 21:30', '2026-10-31 00:00'),
           entry('2026-10-30 23:00', '2026-10-31 01:00'),
           entry('2026-10-31 00:00', '2026-10-31 02:00'), # Fits into the first lane again
-          entry('2026-10-31 02:00', '2026-10-31 03:00'), # Starts a new group
+          entry('2026-10-31 02:00', '2026-10-31 03:00'), # Without overlap, in the first lane
           entry('2026-10-30 22:00', '2026-10-30 23:00', 2) # Other category
         ]
         layout = build_layout(entries)
 
-        assert_equal([[0, 2], [1, 2], [0, 2], [0, 1], [0, 1]], entries.map { |e| layout.entry_lane(e) })
+        assert_equal([0, 1, 0, 0, 0], entries.map { |e| layout.entry_lane(e) })
+        assert_equal [2, 1], [layout.category_lanes(1), layout.category_lanes(2)]
       end
 
       private

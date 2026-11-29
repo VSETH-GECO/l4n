@@ -83,10 +83,15 @@ module Services
     end
 
     # Overlapping entries of the same category are shown side by side. Returns
-    # the lane of the entry (0-based) and the number of lanes its group of
-    # overlapping entries is split into.
+    # the lane of the entry (0-based) within the column of its category.
     def entry_lane(entry)
       @lanes.fetch(entry)
+    end
+
+    # Number of lanes of the column of a category, by which the column is widened,
+    # such that all entries have the width of a column without overlaps
+    def category_lanes(category_id)
+      @category_lanes.fetch(category_id, 1)
     end
 
     # Number of slots (rows) the entry spans
@@ -129,35 +134,23 @@ module Services
       entry.entry_end.round_nearest(SLOT.to_i)
     end
 
-    # Splits the entries of each category into groups of (transitively)
-    # overlapping entries and puts each entry into the first lane of its group
-    # that is free at its start.
+    # Puts each entry into the first lane of its category that is free at its
+    # start
     def assign_lanes
       @lanes = {}.compare_by_identity
+      @category_lanes = {}
 
-      @entries.group_by(&:timetable_category_id).each_value do |entries|
-        group = []
+      @entries.group_by(&:timetable_category_id).each do |category_id, entries|
         lane_ends = []
 
         entries.sort_by { |entry| [grid_start(entry), grid_end(entry)] }.each do |entry|
-          if group.any? && grid_start(entry) >= lane_ends.max
-            finish_lane_group(group, lane_ends.size)
-            group = []
-            lane_ends = []
-          end
-
           lane = lane_ends.index { |lane_end| lane_end <= grid_start(entry) } || lane_ends.size
           lane_ends[lane] = grid_end(entry)
           @lanes[entry] = lane
-          group << entry
         end
 
-        finish_lane_group(group, lane_ends.size)
+        @category_lanes[category_id] = lane_ends.size
       end
-    end
-
-    def finish_lane_group(group, lane_count)
-      group.each { |entry| @lanes[entry] = [@lanes[entry], lane_count] }
     end
 
     def ceil_hour(time)

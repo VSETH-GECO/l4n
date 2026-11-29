@@ -12,7 +12,8 @@
   entries = timetable.timetable_entries.order(:entry_start).to_a
   categories = timetable.timetable_categories.order(order: :asc).to_a
   layout = Services::TimetableLayout.new(start_datetime: timetable.lan_party.event_start, end_datetime: timetable.lan_party.event_end, entries: entries)
-  grid_columns = categories.map { |category| "[category-#{category.id}] 1fr" }.join(' ')
+  # Columns with overlapping entries are widened by the number of lanes
+  grid_columns = categories.map { |category| "[category-#{category.id}] #{layout.category_lanes(category.id)}fr" }.join(' ')
   # The labels of the LAN party markers replace the hour labels there
   marker_lines = [layout.lan_party_start_line, layout.lan_party_end_line]
 
@@ -22,7 +23,7 @@
     = l(layout.first_date, format: '%a, %d. %b')
 
   - categories.each do |category|
-    .category-slot{ style: "grid-column: category-#{category.id}; grid-row: categories;", title: category.name }
+    .category-slot{ style: "grid-column: category-#{category.id}; grid-row: categories; --lanes: #{layout.category_lanes(category.id)};", title: category.name }
       %span.text-truncate= category.name
       - if edit_categories
         .category-actions
@@ -56,13 +57,12 @@
 
   - entries.each do |entry|
     :ruby
-      lane, lanes = layout.entry_lane(entry)
       # In the admin panel, entries hold buttons and thus can't be links themselves
       link_options = editable ? {} : timetable_entry_link_options(entry)
     = content_tag(link_options.any? ? :a : :div,
                   class: 'entry',
                   title: entry.title,
-                  style: "grid-column: category-#{entry.timetable_category_id}; grid-row: #{layout.entry_grid_row(entry)}; --lane: #{lane}; --lanes: #{lanes}; --title-lines: #{timetable_entry_title_lines(layout, entry)};",
+                  style: "grid-column: category-#{entry.timetable_category_id}; grid-row: #{layout.entry_grid_row(entry)}; --lane: #{layout.entry_lane(entry)}; --lanes: #{layout.category_lanes(entry.timetable_category_id)}; --title-lines: #{timetable_entry_title_lines(layout, entry)};",
                   **link_options) do
       .entry-title
         = entry.title
