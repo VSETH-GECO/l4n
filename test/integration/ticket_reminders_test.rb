@@ -27,6 +27,17 @@ class TicketRemindersTest < ActionDispatch::IntegrationTest
     assert_select ".seat-reminder a[href='#{lan_seatmap_path(@lan_party)}']"
   end
 
+  def test_lan_party_name_bold_and_escaped
+    @lan_party.update!(name: '<i>Party</i>')
+    create_unassigned_ticket
+
+    get '/'
+
+    assert_select '.seat-reminder strong', text: '<i>Party</i>'
+    assert_select '.unassigned-ticket-reminder strong', text: '<i>Party</i>'
+    assert_select '.ticket-reminder i', text: 'Party', count: 0
+  end
+
   def test_hidden_once_seat_taken
     ::Seat.create!(seat_map: @lan_party.seat_map, seat_category: @seat_category, ticket: @ticket)
 
