@@ -24,10 +24,34 @@ module Unit
         assert_equal at('2026-10-30 20:45'), slots.last.time
       end
 
-      def test_without_entries_the_whole_lan_party_is_a_gap
+      def test_without_entries_the_whole_lan_party_is_a_gap_split_into_days
         layout = build_layout([])
+        row = ::Services::TimetableLayout::Row
 
-        assert_equal [::Services::TimetableLayout::Row.new(:gap, at('2026-10-30 12:00'), at('2026-11-01 16:00'))], layout.rows
+        assert_equal [
+          row.new(:gap, at('2026-10-30 12:00'), at('2026-10-31 00:00')),
+          row.new(:day, at('2026-10-31 00:00')),
+          row.new(:gap, at('2026-10-31 00:00'), at('2026-11-01 00:00')),
+          row.new(:day, at('2026-11-01 00:00')),
+          row.new(:gap, at('2026-11-01 00:00'), at('2026-11-01 16:00'))
+        ], layout.rows
+        assert_equal [false, true, false], layout.rows.select(&:gap?).map(&:whole_day?)
+      end
+
+      def test_gap_ending_at_midnight_is_followed_by_the_day_row
+        layout = build_layout([entry('2026-10-31 01:00', '2026-10-31 02:00')], from: '2026-10-30 12:00', to: '2026-10-31 03:00')
+        types = layout.rows.map(&:type).chunk_while { |a, b| a == b }.map(&:first)
+
+        assert_equal %i[gap day slot], types
+        assert_equal at('2026-10-31 00:00'), layout.rows.first.end_time
+      end
+
+      def test_range_ending_at_midnight_followed_by_a_gap
+        midnight = at('2026-10-31 00:00').to_i
+        layout = build_layout([entry('2026-10-30 21:00', '2026-10-30 23:30')], from: '2026-10-30 21:00', to: '2026-10-31 06:00')
+
+        assert_equal %i[slot day gap], layout.rows.map(&:type).chunk_while { |a, b| a == b }.map(&:first)
+        assert_includes layout.grid_template_rows, "[end-#{midnight} day-#{midnight}] var(--timetable-header-height) [gap-#{midnight}] auto "
       end
 
       def test_without_entries_a_short_lan_party_is_shown
@@ -43,9 +67,9 @@ module Unit
         layout = build_layout([entry('2026-10-30 18:30', '2026-10-30 21:00')])
         types = layout.rows.map(&:type).chunk_while { |a, b| a == b }.map(&:first)
 
-        assert_equal %i[gap slot gap], types
+        assert_equal %i[gap slot gap day gap day gap], types
         assert_equal [at('2026-10-30 12:00'), at('2026-10-30 18:00')], layout.rows.first.to_a.drop(1)
-        assert_equal [at('2026-10-30 22:00'), at('2026-11-01 16:00')], layout.rows.last.to_a.drop(1)
+        assert_equal [at('2026-11-01 00:00'), at('2026-11-01 16:00')], layout.rows.last.to_a.drop(1)
         assert_includes layout.grid_template_rows, "[categories] var(--timetable-header-height) [end-#{at('2026-10-30 12:00').to_i} gap-#{at('2026-10-30 12:00').to_i}] auto "
         assert layout.grid_template_rows.end_with?("[end-#{at('2026-11-01 16:00').to_i}]")
       end
@@ -94,7 +118,7 @@ module Unit
         slots = layout.rows.select(&:slot?)
         types = layout.rows.map(&:type).chunk_while { |a, b| a == b }.map(&:first)
 
-        assert_equal %i[slot gap slot gap day slot], types
+        assert_equal %i[slot gap slot gap day gap day gap slot], types
         assert_equal at('2026-10-30 11:00'), slots.first.time
         assert_equal at('2026-11-01 16:45'), slots.last.time
         assert_equal "end-#{at('2026-10-30 12:00').to_i}", layout.lan_party_start_line
@@ -135,7 +159,8 @@ module Unit
                               from: '2026-10-30 20:00', to: '2026-10-31 11:00')
         types = layout.rows.map(&:type).chunk_while { |a, b| a == b }.map(&:first)
 
-        assert_equal %i[slot gap day slot], types
+        assert_equal %i[slot gap day gap slot], types
+        assert_equal [at('2026-10-30 23:00'), at('2026-10-31 00:00')], layout.rows.find(&:gap?).to_a.drop(1)
         assert_equal Date.new(2026, 10, 30), layout.first_date
       end
 

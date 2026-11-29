@@ -711,6 +711,9 @@ msgstr "Category successfully deleted"
 msgid "Admin|Timetable|Category successfully updated"
 msgstr "Category successfully updated"
 
+msgid "Admin|Timetable|Create a category first, the timetable shows one column per category"
+msgstr "Create a category first, the timetable shows one column per category"
+
 msgid "Admin|Timetable|Entry could not be created"
 msgstr "Entry could not be created"
 

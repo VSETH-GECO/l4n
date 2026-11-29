@@ -31,12 +31,15 @@
   - layout.rows.each_with_index do |row, index|
     - if row.day?
       .day-line{ style: "grid-row: day-#{row.time.to_i};" }
-      %span.date-slot{ style: "grid-row: day-#{row.time.to_i}; grid-column: times;" }
+      %span.date-slot.date-slot-day{ style: "grid-row: day-#{row.time.to_i}; grid-column: times;" }
         = l(row.time.to_date, format: '%a, %d. %b')
     - elsif row.gap?
       .gap-line{ style: "grid-row: gap-#{row.time.to_i};" }
         %span.gap-label
-          = "#{row.time.strftime('%H:%M')} – #{row.end_time.strftime('%H:%M')} · #{_('Timetable|Nothing scheduled')}"
+          - if row.whole_day?
+            = _('Timetable|Nothing scheduled')
+          - else
+            = "#{row.time.strftime('%H:%M')} – #{row.end_time.strftime('%H:%M')} · #{_('Timetable|Nothing scheduled')}"
     - elsif row.full_hour?
       %span.time-slot{ style: "grid-row: time-#{row.time.to_i} / span 2;" }
         = row.time.strftime('%H:%M')

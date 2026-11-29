@@ -9,7 +9,8 @@ module Services
   # between the start of the LAN party and the first entry and between the last
   # entry and the end. Because of the padding, entries never touch a gap
   # row, so two entries on either side of one can't be mistaken for one long
-  # entry. Whenever a new day begins, a day row is inserted.
+  # entry. Whenever a new day begins, a day row is inserted, also within gaps,
+  # which are split at midnight for that.
   #
   # Each 15 minute slot starts at a grid line named `time-<epoch>`. Entries end
   # at lines named `end-<epoch>`. These are usually the same line, but they
@@ -38,6 +39,11 @@ module Services
 
       def full_hour?
         slot? && time.min.zero?
+      end
+
+      # Gap covering a whole day, from midnight to midnight
+      def whole_day?
+        gap? && time == time.beginning_of_day && end_time == time.tomorrow.beginning_of_day
       end
     end
 
@@ -158,23 +164,19 @@ module Services
       @tracks = ['[categories] var(--timetable-header-height)']
       @pending_line_names = []
       @line_names = Set.new
-      date = first_date
+      @date = first_date
 
       ranges.each_with_index do |(from, to), index|
-        if index.positive?
-          gap_start = ranges[index - 1].last
-          add_row(:gap, gap_start, 'auto', ["gap-#{gap_start.to_i}"], end_time: from)
-        end
+        add_gap(ranges[index - 1].last, from) if index.positive?
 
         time = from
         while time < to
-          if time.to_date == date
-            add_row(:slot, time, SLOT_HEIGHT, ["time-#{time.to_i}", "end-#{time.to_i}"])
-          else
-            date = time.to_date
-            add_row(:day, time, DAY_ROW_HEIGHT, ["day-#{time.to_i}", "end-#{time.to_i}"])
-            add_row(:slot, time, SLOT_HEIGHT, ["time-#{time.to_i}"])
-          end
+          add_day_row_if_new_day(time)
+          # The line of the slot is also the end of the previous one, unless a
+          # day row lies in between, see add_day_row_if_new_day
+          line_names = ["time-#{time.to_i}"]
+          line_names << "end-#{time.to_i}" unless @rows.last&.day?
+          add_row(:slot, time, SLOT_HEIGHT, line_names)
           time += SLOT
         end
 
@@ -186,10 +188,29 @@ module Services
       @grid_template_rows = @tracks.join(' ')
     end
 
+    def add_day_row_if_new_day(time)
+      return if time.to_date == @date
+
+      @date = time.to_date
+      add_row(:day, time, DAY_ROW_HEIGHT, ["day-#{time.to_i}", "end-#{time.to_i}"])
+    end
+
+    # Adds gap rows from `from` to `to`, split at midnight with day rows in
+    # between, such that the times in the gap labels are unambiguous
+    def add_gap(from, to)
+      while from < to
+        add_day_row_if_new_day(from)
+        segment_end = [from.tomorrow.beginning_of_day, to].min
+        add_row(:gap, from, 'auto', ["gap-#{from.to_i}"], end_time: segment_end)
+        from = segment_end
+      end
+    end
+
     def add_row(type, time, height, line_names, end_time: nil)
       @rows << Row.new(type, time, end_time)
-      @tracks << "[#{(@pending_line_names + line_names).join(' ')}] #{height}"
-      @line_names.merge(@pending_line_names + line_names)
+      line_names = (@pending_line_names + line_names).uniq
+      @tracks << "[#{line_names.join(' ')}] #{height}"
+      @line_names.merge(line_names)
       @pending_line_names = []
     end
   end

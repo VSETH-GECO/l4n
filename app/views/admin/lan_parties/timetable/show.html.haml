@@ -1,9 +1,15 @@
 - if can? :manage, Timetable
   - content_for :header_buttons do
     = new_button TimetableCategory, href: new_admin_lan_party_timetable_category_path(model)
-    = new_button TimetableEntry, href: new_admin_lan_party_timetable_entry_path(model)
+    -# Entries need a category
+    - if model.timetable_categories.any?
+      = new_button TimetableEntry, href: new_admin_lan_party_timetable_entry_path(model)
 
 .card.timetable-card
-  -# The grid fills the card, without the padding of the card body
-  .card-body.p-0
-    = render 'shared/timetable', timetable: model, editable: true
+  - if model.timetable_categories.any?
+    -# The grid fills the card, without the padding of the card body
+    .card-body.p-0
+      = render 'shared/timetable', timetable: model, editable: true
+  - else
+    .card-body
+      .alert.alert-info.mb-0= _('Admin|Timetable|Create a category first, the timetable shows one column per category')

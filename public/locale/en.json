@@ -239,6 +239,7 @@
     "Admin|Timetable|Category successfully created": "Category successfully created",
     "Admin|Timetable|Category successfully deleted": "Category successfully deleted",
     "Admin|Timetable|Category successfully updated": "Category successfully updated",
+    "Admin|Timetable|Create a category first, the timetable shows one column per category": "Create a category first, the timetable shows one column per category",
     "Admin|Timetable|Entry could not be created": "Entry could not be created",
     "Admin|Timetable|Entry could not be deleted": "Entry could not be deleted",
     "Admin|Timetable|Entry could not be updated": "Entry could not be updated",

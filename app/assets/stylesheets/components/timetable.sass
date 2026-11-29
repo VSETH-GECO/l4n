@@ -100,6 +100,17 @@
   // Opaque, such that the column lines don't show through
   background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(128, 128, 128, .2) 6px 12px), var(--timetable-bg)
 
+// The day row's date covers the top border of the day line in the hour column
+.date-slot-day
+  border-top: 2px solid grey
+
+// Next to a day row, its solid border separates the two
+.gap-line:has(+ .day-line)
+  border-bottom: none
+
+.date-slot-day + .gap-line
+  border-top: none
+
 .gap-label
   padding: .125rem .75rem
   border-radius: 1rem
