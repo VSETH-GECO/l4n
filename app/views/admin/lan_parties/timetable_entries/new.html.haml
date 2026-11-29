@@ -17,9 +17,16 @@
                     as:    :datetime,
                     html5: true,
                     hint:  _('Admin|TimetableEntry|Latest possible: %{time}') % { time: l(TimetableEntry.latest_end(op.lan_party)) }
-      = f.association :timetable_category,
-                      as:            :select,
-                      include_blank: _('Form|Select|Blank'),
-                      collection:    op.category_candidates
+      .row
+        .col-md-6
+          = f.association :timetable_category,
+                          as:            :select,
+                          include_blank: _('Form|Select|Blank'),
+                          collection:    op.category_candidates
+        .col-md-6
+          = f.input :overlappable,
+                    as:            :select,
+                    include_blank: false,
+                    hint:          _('Admin|TimetableEntry|If needed, other entries in the same category are drawn over it, shifted slightly to the right, instead of being placed next to it')
     .card-footer
       = f.save

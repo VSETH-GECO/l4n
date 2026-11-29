@@ -8,6 +8,7 @@ module Operations::Admin::TimetableEntry
         str? :timetable_category_id
         str? :entry_start
         str? :entry_end
+        boo? :overlappable, cast_str: true
       end
     end
 

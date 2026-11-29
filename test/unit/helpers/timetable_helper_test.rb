@@ -5,7 +5,7 @@ module Unit
     class TimetableHelperTest < ApplicationTest
       include ::TimetableHelper
 
-      Entry = Struct.new(:entry_start, :entry_end, :timetable_category_id)
+      Entry = Struct.new(:entry_start, :entry_end, :timetable_category_id, :overlappable)
 
       test 'title lines fit next to the time' do
         entries = [

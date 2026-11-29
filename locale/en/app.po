@@ -690,6 +690,9 @@ msgstr "Timetable"
 msgid "Admin|TimetableEntry|Earliest possible: %{time}"
 msgstr "Earliest possible: %{time}"
 
+msgid "Admin|TimetableEntry|If needed, other entries in the same category are drawn over it, shifted slightly to the right, instead of being placed next to it"
+msgstr "If needed, other entries in the same category are drawn over it, shifted slightly to the right, instead of being placed next to it"
+
 msgid "Admin|TimetableEntry|Latest possible: %{time}"
 msgstr "Latest possible: %{time}"
 
@@ -3628,6 +3631,9 @@ msgstr "Must not be earlier than %{time}"
 
 msgid "TimetableEntry|Must not be later than %{time}"
 msgstr "Must not be later than %{time}"
+
+msgid "TimetableEntry|Overlappable"
+msgstr "Can be overlapped"
 
 msgid "TimetableEntry|Title"
 msgstr "Title"

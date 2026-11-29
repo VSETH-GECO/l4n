@@ -61,6 +61,19 @@ module Unit
         assert_equal Time.zone.parse('2026-10-30 13:00'), model.entry_end
       end
 
+      test 'entries can be made overlappable through the form' do
+        model = ::Operations::Admin::TimetableEntry::Create.run!(
+          lan_party_id:    @lan_party.id,
+          timetable_entry: {
+            title: 'BGD @ LAN', timetable_category_id: @category.id.to_s, overlappable: '1',
+            entry_start: '2026-10-30 12:00', entry_end: '2026-10-30 20:00'
+          }
+        ).model
+
+        assert_predicate model.reload, :overlappable?
+        assert_not build_entry('2026-10-30 12:00', '2026-10-30 13:00').overlappable?
+      end
+
       private
 
       def build_entry(from, to)

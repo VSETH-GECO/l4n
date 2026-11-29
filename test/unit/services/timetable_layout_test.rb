@@ -3,7 +3,7 @@ require 'test_helper'
 module Unit
   module Services
     class TimetableLayoutTest < ApplicationTest
-      Entry = Struct.new(:entry_start, :entry_end, :timetable_category_id)
+      Entry = Struct.new(:entry_start, :entry_end, :timetable_category_id, :overlappable)
 
       def test_shows_entries_with_padding_rounded_to_full_hours
         layout = build_layout([entry('2026-10-30 18:30', '2026-10-30 21:00'), entry('2026-10-30 19:00', '2026-10-30 21:40')],

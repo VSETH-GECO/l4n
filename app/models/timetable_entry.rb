@@ -15,6 +15,7 @@ class TimetableEntry < ApplicationRecord
   validates :link, length: { maximum: 255 }
   validates :entry_start, presence: true
   validates :entry_end, presence: true, comparison: { greater_than: :entry_start }
+  validates_boolean :overlappable
   validate :entry_end_sensible
   validate :within_lan_party_times
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -488,6 +488,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
     t.string "link"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "overlappable", default: false, null: false
     t.index ["timetable_category_id"], name: "index_timetable_entries_on_timetable_category_id"
   end
 

@@ -120,22 +120,26 @@
   font-size: .8125rem
 
 // == Entries =====================================================================
-// --lane, --lanes and --title-lines are set per entry, see
-// Services::TimetableLayout#entry_lane and #category_lanes and
-// TimetableHelper#timetable_entry_title_lines.
+// --lane, --lanes, --indent and --title-lines are set per entry, see
+// Services::TimetableLanes and TimetableHelper#timetable_entry_title_lines.
 // The sizes in rem used to compute the latter are mirrored in TimetableHelper.
 .entry
   --entry-gap: .125rem
+  // Entries drawn over overlappable ones are shifted right by this per level
+  --entry-indent: calc(var(--indent, 0) * 1rem)
   display: flex
   flex-direction: column
   overflow: hidden
-  width: calc(100% / var(--lanes) - var(--entry-gap))
-  margin: var(--entry-gap) 0 0 calc(100% * var(--lane) / var(--lanes) + var(--entry-gap) / 2)
+  width: calc(100% / var(--lanes) - var(--entry-gap) - var(--entry-indent))
+  margin: var(--entry-gap) 0 0 calc(100% * var(--lane) / var(--lanes) + var(--entry-gap) / 2 + var(--entry-indent))
   // Less padding at the sides of narrow entries, in percent of the column
   padding: .375rem clamp(.375rem, 4%, .75rem)
   background-color: $secondary
   border-left: 3px solid tint-color($secondary, 45%)
   border-radius: .25rem
+  // Outline in the background color, which separates entries drawn over each
+  // other. A shadow, such that it doesn't change the size of the entry.
+  box-shadow: 0 0 0 1px var(--timetable-bg)
   color: white
   text-decoration: none
 
@@ -213,6 +217,11 @@ a.entry
 .schedule-editable
   .entry
     position: relative
+
+    // Brings entries drawn over by others to the front, such that their
+    // buttons can be reached
+    &:hover
+      z-index: 1
 
   .entry-title
     padding-right: 5rem

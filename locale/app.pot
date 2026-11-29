@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: app 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 14:14+0000\n"
-"PO-Revision-Date: 2026-11-29 14:14+0000\n"
+"POT-Creation-Date: 2026-11-29 15:28+0000\n"
+"PO-Revision-Date: 2026-11-29 15:28+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
@@ -689,6 +689,9 @@ msgid "Admin|Timetable"
 msgstr ""
 
 msgid "Admin|TimetableEntry|Earliest possible: %{time}"
+msgstr ""
+
+msgid "Admin|TimetableEntry|If needed, other entries in the same category are drawn over it, shifted slightly to the right, instead of being placed next to it"
 msgstr ""
 
 msgid "Admin|TimetableEntry|Latest possible: %{time}"
@@ -3628,6 +3631,9 @@ msgid "TimetableEntry|Must not be earlier than %{time}"
 msgstr ""
 
 msgid "TimetableEntry|Must not be later than %{time}"
+msgstr ""
+
+msgid "TimetableEntry|Overlappable"
 msgstr ""
 
 msgid "TimetableEntry|Title"

@@ -55,14 +55,14 @@
   .outside-lan-party{ style: "grid-row: 2 / #{layout.lan_party_start_line};" }
   .outside-lan-party{ style: "grid-row: #{layout.lan_party_end_line} / -1;" }
 
-  - entries.each do |entry|
+  - layout.entries_in_drawing_order.each do |entry|
     :ruby
       # In the admin panel, entries hold buttons and thus can't be links themselves
       link_options = editable ? {} : timetable_entry_link_options(entry)
     = content_tag(link_options.any? ? :a : :div,
                   class: 'entry',
                   title: entry.title,
-                  style: "grid-column: category-#{entry.timetable_category_id}; grid-row: #{layout.entry_grid_row(entry)}; --lane: #{layout.entry_lane(entry)}; --lanes: #{layout.category_lanes(entry.timetable_category_id)}; --title-lines: #{timetable_entry_title_lines(layout, entry)};",
+                  style: "grid-column: category-#{entry.timetable_category_id}; grid-row: #{layout.entry_grid_row(entry)}; --lane: #{layout.entry_lane(entry)}; --lanes: #{layout.entry_lanes(entry)}; --indent: #{layout.entry_indent(entry)}; --title-lines: #{timetable_entry_title_lines(layout, entry)};",
                   **link_options) do
       .entry-title
         = entry.title

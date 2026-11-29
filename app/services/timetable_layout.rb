@@ -48,19 +48,23 @@ module Services
       end
     end
 
+    # Entries are placed at their times rounded to the nearest slot
+    def self.round_to_slot(time)
+      time.round_nearest(SLOT.to_i)
+    end
+
     attr_reader :rows
     attr_reader :grid_template_rows
 
-    # `start_datetime` and `end_datetime` are the times of the LAN party.
-    # `entries` must respond to `entry_start`, `entry_end` and
-    # `timetable_category_id`.
+    # `start_datetime` and `end_datetime` are the times of the LAN party. For
+    # `entries`, see TimetableLanes.
     def initialize(start_datetime:, end_datetime:, entries:, lan_party_margin: ::TimetableEntry::LAN_PARTY_MARGIN)
       @start_datetime = start_datetime
       @end_datetime = end_datetime
       @entries = entries
       @lan_party_margin = lan_party_margin
       build
-      assign_lanes
+      @lanes = TimetableLanes.new(entries)
     end
 
     def first_date
@@ -82,17 +86,10 @@ module Services
       "time-#{grid_start(entry).to_i} / end-#{grid_end(entry).to_i}"
     end
 
-    # Overlapping entries of the same category are shown side by side. Returns
-    # the lane of the entry (0-based) within the column of its category.
-    def entry_lane(entry)
-      @lanes.fetch(entry)
-    end
-
-    # Number of lanes of the column of a category, by which the column is widened,
-    # such that all entries have the width of a column without overlaps
-    def category_lanes(category_id)
-      @category_lanes.fetch(category_id, 1)
-    end
+    # The arrangement of the entries within the columns, see TimetableLanes
+    delegate :category_lanes, to: :@lanes
+    delegate :lane, :lanes, :indent, to: :@lanes, prefix: :entry
+    delegate :drawing_order, to: :@lanes, prefix: :entries_in
 
     # Number of slots (rows) the entry spans
     def entry_slots(entry)
@@ -127,30 +124,11 @@ module Services
     end
 
     def grid_start(entry)
-      entry.entry_start.round_nearest(SLOT.to_i)
+      self.class.round_to_slot(entry.entry_start)
     end
 
     def grid_end(entry)
-      entry.entry_end.round_nearest(SLOT.to_i)
-    end
-
-    # Puts each entry into the first lane of its category that is free at its
-    # start
-    def assign_lanes
-      @lanes = {}.compare_by_identity
-      @category_lanes = {}
-
-      @entries.group_by(&:timetable_category_id).each do |category_id, entries|
-        lane_ends = []
-
-        entries.sort_by { |entry| [grid_start(entry), grid_end(entry)] }.each do |entry|
-          lane = lane_ends.index { |lane_end| lane_end <= grid_start(entry) } || lane_ends.size
-          lane_ends[lane] = grid_end(entry)
-          @lanes[entry] = lane
-        end
-
-        @category_lanes[category_id] = lane_ends.size
-      end
+      self.class.round_to_slot(entry.entry_end)
     end
 
     def ceil_hour(time)
