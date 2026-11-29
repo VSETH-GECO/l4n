@@ -14,6 +14,8 @@
     = _('Event|All events')
 
 .card
+  - if model.banner.attached?
+    = image_tag model.banner.variant(:large), class: 'card-img-top event-banner', alt: ''
   .card-body
     -# There might be no next date if the event is in the past. It should
     -# still be possible to display the event when the direct link is used.

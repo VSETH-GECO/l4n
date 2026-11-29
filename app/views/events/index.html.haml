@@ -5,6 +5,9 @@
     - next_date = event.next_date
     - more_dates_count = event.future_dates.count - 1
     .card.mb-3
+      - if event.banner.attached?
+        = link_to event_path(event), tabindex: -1, aria: { hidden: true } do
+          = image_tag event.banner.variant(:large), class: 'card-img-top event-banner', alt: '', loading: 'lazy'
       .card-body
         .event-key-facts.event-key-date
           = render 'shared/date_tile', date: next_date.start_date, classes: 'date-tile-lg'

@@ -9,7 +9,7 @@ module Operations::Event
     end
 
     def events
-      Queries::Event::FetchFutureEvents.run.where(published: true).page(osparams.page)
+      Queries::Event::FetchFutureEvents.run.where(published: true).with_attached_banner.page(osparams.page)
     end
   end
 end

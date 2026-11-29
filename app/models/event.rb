@@ -2,10 +2,19 @@ class Event < ApplicationRecord
   # == Attributes ==================================================================
 
   # == Constants ===================================================================
+  # Formats libvips can read, so variants can be created. No SVG, which can't be
+  # sent to Discord and could contain scripts.
+  BANNER_CONTENT_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'].freeze
 
   # == Associations ================================================================
   has_many :event_dates, dependent: :destroy
   accepts_nested_attributes_for :event_dates, reject_if: :all_blank, allow_destroy: true
+
+  # Cropped to 2.5:1, the aspect ratio of Discord event covers
+  has_one_attached :banner do |attachable|
+    attachable.variant :large, resize_to_fill: [1600, 640], format: :jpeg
+    attachable.variant :discord, resize_to_fill: [800, 320], format: :jpeg
+  end
 
   # == Validations =================================================================
   validates :title, presence: true, length: { maximum: 255 }
@@ -13,6 +22,8 @@ class Event < ApplicationRecord
   validates :discord_guild_id, format: { with: /\A\d+\z/ }, allow_nil: true
   validate :discord_description_fits
   validates_boolean :published
+  validates :banner, size:         { less_than: 5.megabytes, message: _('File is too large, max. allowed %{size}') % { size: '5MB' } },
+                     content_type: { in: BANNER_CONTENT_TYPES, message: _('Event|Must be a PNG, JPEG, GIF or WebP image') }
   validate :minimum_one_date
 
   # == Hooks =======================================================================

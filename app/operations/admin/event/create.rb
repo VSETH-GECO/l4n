@@ -8,6 +8,7 @@ module Operations::Admin::Event
         opt :event_dates_attributes
         opt :discord_guild_id
         opt :discord_description
+        opt :banner
       end
     end
 

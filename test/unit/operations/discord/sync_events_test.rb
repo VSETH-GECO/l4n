@@ -1,4 +1,5 @@
 require 'test_helper'
+require 'vips'
 
 module Unit
   module Operations
@@ -38,7 +39,8 @@ module Unit
               body['name'] == 'LAN Night' &&
               body['entity_type'] == 3 &&
               body['entity_metadata'] == { 'location' => 'CAB' } &&
-              body['description'] == "Bring your PC\n\n📋 All details: https://l4n.example.com/events/#{event.id}"
+              body['description'] == "Bring your PC\n\n📋 All details: https://l4n.example.com/events/#{event.id}" &&
+              !body.key?('image')
           end
           assert_equal 1, ::DiscordScheduledEvent.count
           assert_nil event.reload.discord_sync_error
@@ -220,20 +222,121 @@ module Unit
           end
         end
 
+        def test_sends_banner_as_cover_image
+          stub_create(GUILD_ID)
+          create_event(banner: banner_upload)
+
+          sync
+
+          assert_requested(:post, "#{API}/guilds/#{GUILD_ID}/scheduled-events") do |request|
+            image = JSON.parse(request.body)['image']
+            assert image.start_with?('data:image/jpeg;base64,')
+            cover = Vips::Image.new_from_buffer(Base64.strict_decode64(image.delete_prefix('data:image/jpeg;base64,')), '')
+            assert_equal [800, 320], [cover.width, cover.height]
+            true
+          end
+        end
+
+        def test_loads_banner_once_per_event
+          stub_create(GUILD_ID)
+          create_event(banner: banner_upload, dates: [future_date(days: 3), future_date(days: 10)])
+
+          loads = count_image_loads { sync }
+
+          assert_equal 1, loads
+          assert_requested :post, "#{API}/guilds/#{GUILD_ID}/scheduled-events", times: 2
+        end
+
+        def test_does_not_resend_unchanged_banner
+          stub_create(GUILD_ID)
+          create_event(banner: banner_upload)
+          sync
+
+          WebMock::RequestRegistry.instance.reset!
+          loads = count_image_loads { sync }
+
+          assert_equal 0, loads
+          assert_not_requested :post, /discord\.com/
+          assert_not_requested :patch, /discord\.com/
+        end
+
+        def test_updates_cover_when_banner_changes_or_is_removed
+          stub_create(GUILD_ID)
+          event = create_event
+          sync
+          record = ::DiscordScheduledEvent.first
+          update_url = "#{API}/guilds/#{GUILD_ID}/scheduled-events/#{record.discord_id}"
+          stub_request(:patch, update_url).to_return(json_response({ id: record.discord_id }))
+
+          update_event(event, banner: banner_upload)
+          sync
+
+          assert_requested(:patch, update_url, times: 1) { |request| JSON.parse(request.body)['image'].start_with?('data:image/jpeg;base64,') }
+
+          WebMock::RequestRegistry.instance.reset!
+          update_event(event, remove_banner: '1')
+          sync
+
+          assert_not event.reload.banner.attached?
+          # An explicit null removes the cover on Discord, leaving it out would keep it
+          assert_requested(:patch, update_url, times: 1) do |request|
+            body = JSON.parse(request.body)
+            body.key?('image') && body['image'].nil?
+          end
+        end
+
+        def test_events_without_banner_keep_their_digest
+          stub_create(GUILD_ID)
+          event = create_event
+          sync
+
+          payload = ::Services::Discord::ScheduledEventPayload.build(event, event.event_dates.first)
+          assert_equal Digest::SHA256.hexdigest(payload.to_json), ::DiscordScheduledEvent.first.payload_digest
+        end
+
         private
 
         def sync
           ::Operations::Discord::SyncEvents.run!
         end
 
-        def create_event(guild_id: GUILD_ID, published: true, dates: [future_date])
-          ::Operations::Admin::Event::Create.run!(event: {
-                                                    title:                  'LAN Night',
-                                                    published:              published,
-                                                    description:            'Bring your {{desktop}} PC',
-                                                    discord_guild_id:       guild_id,
-                                                    event_dates_attributes: dates
-                                                  }).model.reload
+        def create_event(guild_id: GUILD_ID, published: true, dates: [future_date], banner: nil)
+          attributes = {
+            title:                  'LAN Night',
+            published:              published,
+            description:            'Bring your {{desktop}} PC',
+            discord_guild_id:       guild_id,
+            event_dates_attributes: dates,
+            banner:                 banner
+          }
+          ::Operations::Admin::Event::Create.run!(event: attributes.compact).model.reload
+        end
+
+        def update_event(event, **attributes)
+          ::Operations::Admin::Event::Update.run!(id: event.id, event: attributes)
+        end
+
+        # Counts how often the banner is loaded and encoded for Discord
+        def count_image_loads
+          payload_class = ::Services::Discord::ScheduledEventPayload
+          original = payload_class.method(:image_data)
+          calls = 0
+          payload_class.define_singleton_method(:image_data) do |event|
+            calls += 1
+            original.call(event)
+          end
+
+          begin
+            yield
+          ensure
+            payload_class.define_singleton_method(:image_data, original)
+          end
+
+          calls
+        end
+
+        def banner_upload
+          Rack::Test::UploadedFile.new(file_fixture('banner.png'), 'image/png')
         end
 
         def future_date(days: 3)

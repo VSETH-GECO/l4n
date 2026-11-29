@@ -22,6 +22,24 @@ module Services
         }
       end
 
+      # Identifies the banner for change detection, so the image itself doesn't
+      # have to be loaded to find out whether a scheduled event needs an update.
+      # Nil without a banner.
+      def self.image_fingerprint(event)
+        return unless event.banner.attached?
+
+        event.banner.blob.checksum
+      end
+
+      # The banner as a data URI, for the image field of the scheduled event.
+      # Nil without a banner, which removes the cover image on Discord.
+      def self.image_data(event)
+        return unless event.banner.attached?
+
+        variant = event.banner.variant(:discord).processed
+        "data:#{variant.content_type};base64,#{Base64.strict_encode64(variant.download)}"
+      end
+
       # The Discord description of the event, or else its description, made
       # Discord compatible and shortened to fit, followed by a link to the event page.
       def self.description(event)

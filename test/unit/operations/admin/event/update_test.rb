@@ -59,6 +59,36 @@ module Unit
             assert_equal 'A fun and cool event', event.description
             assert_equal 1, event.event_dates.count
           end
+
+          def test_banner
+            event = fetch(:event)
+
+            ::Operations::Admin::Event::Update.run!(id: event.id, event: { banner: upload('banner.png', 'image/png') })
+            assert event.reload.banner.attached?
+
+            # Uploading a new banner wins over removing the old one
+            ::Operations::Admin::Event::Update.run!(id: event.id, event: { banner: upload('banner.png', 'image/png'), remove_banner: '1' })
+            assert event.reload.banner.attached?
+
+            ::Operations::Admin::Event::Update.run!(id: event.id, event: { remove_banner: '1' })
+            assert_not event.reload.banner.attached?
+          end
+
+          def test_banner_must_be_a_raster_image
+            event = fetch(:event)
+            svg = Rack::Test::UploadedFile.new(StringIO.new('<svg xmlns="http://www.w3.org/2000/svg"/>'), 'image/svg+xml', original_filename: 'banner.svg')
+
+            assert_raises(ActiveRecord::RecordInvalid) do
+              ::Operations::Admin::Event::Update.run!(id: event.id, event: { banner: svg })
+            end
+            assert_not event.reload.banner.attached?
+          end
+
+          private
+
+          def upload(name, content_type)
+            Rack::Test::UploadedFile.new(file_fixture(name), content_type)
+          end
         end
       end
     end

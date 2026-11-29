@@ -1337,6 +1337,9 @@ msgstr "Add event date"
 msgid "Event|All events"
 msgstr "All events"
 
+msgid "Event|Banner"
+msgstr "Banner"
+
 msgid "Event|Could not load the Discord servers of the bot"
 msgstr "Could not load the Discord servers of the bot"
 
@@ -1376,6 +1379,9 @@ msgstr "Last start"
 msgid "Event|More dates"
 msgstr "More dates"
 
+msgid "Event|Must be a PNG, JPEG, GIF or WebP image"
+msgstr "Must be a PNG, JPEG, GIF or WebP image"
+
 msgid "Event|Next end"
 msgstr "Next end"
 
@@ -1384,6 +1390,9 @@ msgstr "Next location"
 
 msgid "Event|Next start"
 msgstr "Next start"
+
+msgid "Event|Optional. Cropped to an aspect ratio of 2.5:1 (e.g. 1600×640 pixels). Shown on the event page and as the cover image on Discord."
+msgstr "Optional. Cropped to an aspect ratio of 2.5:1 (e.g. 1600×640 pixels). Shown on the event page and as the cover image on Discord."
 
 msgid "Event|Optional. Shown on Discord instead of the description above, which is otherwise shortened to fit. A link to the event page is always added below."
 msgstr "Optional. Shown on Discord instead of the description above, which is otherwise shortened to fit. A link to the event page is always added below."
@@ -1396,6 +1405,9 @@ msgstr "Published future dates are created as events on this Discord server"
 
 msgid "Event|Read more"
 msgstr "Read more"
+
+msgid "Event|Remove banner"
+msgstr "Remove banner"
 
 msgid "Event|Show past dates (%{count})"
 msgstr "Show past dates (%{count})"

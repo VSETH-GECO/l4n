@@ -126,27 +126,48 @@ module Operations::Discord
       return if guild_id.nil? || !event_date.start_date.future?
 
       payload = Services::Discord::ScheduledEventPayload.build(event, event_date)
-      digest = Digest::SHA256.hexdigest(payload.to_json)
+      digest = payload_digest(event, payload)
 
       if record
-        update_scheduled_event(event_date, record, payload, digest)
+        update_scheduled_event(event, event_date, record, payload, digest)
       else
-        create_scheduled_event(event_date, guild_id, payload, digest)
+        create_scheduled_event(event, event_date, guild_id, payload, digest)
       end
     end
 
-    def update_scheduled_event(event_date, record, payload, digest)
+    # The banner is represented by its fingerprint instead of the image data,
+    # which is only loaded when a request is actually sent. Without a banner,
+    # the digest is the same as before banners existed.
+    def payload_digest(event, payload)
+      fingerprint = Services::Discord::ScheduledEventPayload.image_fingerprint(event)
+      payload = payload.merge(image: fingerprint) if fingerprint
+      Digest::SHA256.hexdigest(payload.to_json)
+    end
+
+    # Loaded once per event, all of its dates use the same image
+    def image_data(event)
+      @image_data ||= {}
+      return @image_data[event.id] if @image_data.key?(event.id)
+
+      @image_data[event.id] = Services::Discord::ScheduledEventPayload.image_data(event)
+    end
+
+    # The image is always sent, a nil image removes a cover that was set on
+    # Discord or belonged to a banner that was removed since
+    def update_scheduled_event(event, event_date, record, payload, digest)
       return if record.payload_digest == digest
 
-      client.update_scheduled_event(record.guild_id, record.discord_id, payload)
+      client.update_scheduled_event(record.guild_id, record.discord_id, payload.merge(image: image_data(event)))
       record.update!(payload_digest: digest)
     rescue Services::Discord::Client::NotFound
       # Deleted on Discord in the meantime, create it again
       record.destroy!
-      create_scheduled_event(event_date, record.guild_id, payload, digest)
+      create_scheduled_event(event, event_date, record.guild_id, payload, digest)
     end
 
-    def create_scheduled_event(event_date, guild_id, payload, digest)
+    def create_scheduled_event(event, event_date, guild_id, payload, digest)
+      image = image_data(event)
+      payload = payload.merge(image: image) if image
       response = client.create_scheduled_event(guild_id, payload)
       ::DiscordScheduledEvent.create!(event_date: event_date, guild_id: guild_id, discord_id: response['id'], payload_digest: digest)
     end
