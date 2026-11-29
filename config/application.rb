@@ -7,6 +7,8 @@ require 'rails/all'
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+require_relative '../lib/middleware/reject_spoofed_ip'
+
 module L4n
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
@@ -35,6 +37,10 @@ module L4n
     # opening a blob URL directly downloads it instead of executing scripts in
     # it on our origin.
     config.active_storage.content_types_to_serve_as_binary -= ['image/svg+xml']
+
+    # Answer requests with contradicting IP headers with a 400 instead of a 500.
+    # See lib/middleware/reject_spoofed_ip.rb.
+    config.middleware.insert_after ActionDispatch::RemoteIp, Middleware::RejectSpoofedIp
 
     # Array holding the payment gateways
     config.payment_gateways = []
