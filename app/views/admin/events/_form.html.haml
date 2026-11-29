@@ -11,7 +11,7 @@
         = f.input :banner,
                   input_html: { accept: Event::BANNER_CONTENT_TYPES.join(',') },
                   label:      _('Event|Banner'),
-                  hint:       _('Event|Optional. Cropped to an aspect ratio of 2.5:1 (e.g. 1600×640 pixels). Shown on the event page and as the cover image on Discord.')
+                  hint:       _('Event|Optional. Cropped to an aspect ratio of 2.5:1 (e.g. 1600×640 pixels). Shown on the event page and as the cover image on Discord. Keep important content in the middle, lists (here and on Discord) only show a 4.5:1 strip.')
       - if model.banner.attached? && model.banner.blob.persisted?
         .col-md-6
           = image_tag model.banner.variant(:discord), class: 'img-fluid rounded mb-2', alt: ''
