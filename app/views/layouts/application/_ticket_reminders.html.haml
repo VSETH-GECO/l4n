@@ -1,0 +1,25 @@
+-# Reminds users of what's still missing for their tickets to be checked in:
+-# assigning bought tickets and picking a seat. Each reminder is hidden on the
+-# page where the user is already doing that.
+- if user_signed_in? && FeatureFlag.enabled?(:lan_party)
+  - unassigned_lan_parties = controller_path == 'lan/tickets' && action_name == 'index' ? [] : Queries::LanParty::FetchWithUnassignedTicketForUser.call(user: current_user).to_a
+  - seatless_lan_parties = controller_path == 'lan/seatmap' ? [] : Queries::LanParty::FetchWithSeatlessTicketForUser.call(user: current_user).to_a
+
+  - if unassigned_lan_parties.any? || seatless_lan_parties.any?
+    .ticket-reminders
+      - unassigned_lan_parties.each do |lan_party|
+        .alert.alert-warning.ticket-reminder.unassigned-ticket-reminder
+          .ticket-reminder-text
+            = icon %i[fas fa-fw fa-ticket]
+            = _('TicketReminder|You have unassigned tickets for %{lan_party}.') % { lan_party: lan_party.name }
+          = link_to lan_tickets_path(lan_party), class: 'ticket-reminder-button' do
+            %span= _('TicketReminder|Assign tickets')
+
+      - seatless_lan_parties.each do |lan_party|
+        .alert.alert-warning.ticket-reminder.seat-reminder
+          .ticket-reminder-text
+            = icon %i[fas fa-fw fa-chair]
+            = _('SeatReminder|You have a ticket for %{lan_party} but have not picked a seat yet.') % { lan_party: lan_party.name }
+            = _('SeatReminder|You cannot check in until you have picked a seat.')
+          = link_to lan_seatmap_path(lan_party), class: 'ticket-reminder-button' do
+            %span= _('SeatReminder|Pick a seat')

@@ -1,0 +1,63 @@
+// The banners share a grid, such that all buttons have the width of the widest
+.ticket-reminders
+  display: grid
+  grid-template-columns: minmax(0, 1fr) auto
+  row-gap: 1rem
+  // Same as the space between the navbar and the banners
+  margin-bottom: var(--l4n-page-top-gap)
+
+  .alert
+    margin-bottom: 0
+
+// Slim banner whose button takes the full height on the right
+.ticket-reminder
+  display: grid
+  grid-column: 1 / -1
+  grid-template-columns: subgrid
+  padding: 0
+  overflow: hidden
+  // Only keep the colored left border, such that the button sits flush with the edge
+  border-top: 0
+  border-right: 0
+  border-bottom: 0
+
+  .ticket-reminder-text
+    flex-grow: 1
+    align-self: center
+    min-width: 0
+    padding: .375rem .75rem
+
+    > .svg-inline--fa:first-child,
+    > .fas:first-child
+      margin-right: .25rem
+
+  // Same look as the buttons of a .md-link-row (see markdown_rendering.sass),
+  // but on the card background such that it stands out from the yellow
+  .ticket-reminder-button
+    display: flex
+    align-items: center
+    flex-shrink: 0
+    gap: 0.5rem
+    padding: 0 1rem
+    border: 1px solid var(--l4n-accent-color, var(--bs-primary))
+    // Follow the rounded right corners of the alert, such that the outline isn't clipped
+    border-radius: 0 var(--bs-alert-border-radius) var(--bs-alert-border-radius) 0
+    background-color: var(--l4n-card-bg-color, var(--bs-body-bg))
+    color: var(--l4n-accent-color, var(--bs-primary))
+    font-weight: 500
+    text-decoration: none
+    white-space: nowrap
+    transition: background-color 0.15s ease, color 0.15s ease
+    // The label is centered in the space left of the arrow, which stays on the right
+    > span
+      flex-grow: 1
+      text-align: center
+    &::after
+      content: "→"
+      transition: transform 0.15s ease
+    &:hover,
+    &:focus
+      background-color: var(--l4n-accent-color, var(--bs-primary))
+      color: var(--l4n-button-text-color, white)
+      &::after
+        transform: translateX(2px)

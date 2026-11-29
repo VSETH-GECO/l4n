@@ -1,4 +1,17 @@
+:root
+  // Height of the fixed navbar, which the main content is pushed down by
+  --l4n-navbar-height: 56px
+  // Space between the navbar and whatever comes first on the page
+  --l4n-page-top-gap: 30px
+
 .navbar
+  // The height is set by min-height instead of the padding, such that it
+  // stays the same independent of the content. Not a fixed height, as the
+  // collapsed menu on mobile needs to grow when it is opened.
+  --bs-navbar-padding-y: 0
+  min-height: var(--l4n-navbar-height)
+  max-height: var(--l4n-navbar-height)
+
   .nav-btn
     background-color: transparent
     border: 0

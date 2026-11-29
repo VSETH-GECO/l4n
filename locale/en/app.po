@@ -2806,14 +2806,20 @@ msgstr "Saved successfully"
 msgid "SeatMap|User checked in"
 msgstr "Checked in"
 
-msgid "SeatMap|You have unassigned tickets, %{link} to assign your tickets!"
-msgstr "You have unassigned tickets, %{link} to assign your tickets!"
-
 msgid "SeatMap|You need to create at least 1 seat!"
 msgstr "You need to create at least 1 seat!"
 
 msgid "SeatMap|You need to select a seat category to add a seat!"
 msgstr "You need to select a seat category to add a seat!"
+
+msgid "SeatReminder|Pick a seat"
+msgstr "Pick a seat"
+
+msgid "SeatReminder|You cannot check in until you have picked a seat."
+msgstr "You cannot check in until you have picked a seat."
+
+msgid "SeatReminder|You have a ticket for %{lan_party} but have not picked a seat yet."
+msgstr "You have a ticket for %{lan_party} but have not picked a seat yet."
 
 msgid "Seatmap"
 msgstr "Seat Map"
@@ -3298,6 +3304,12 @@ msgid "Ticket"
 msgid_plural "Tickets"
 msgstr[0] "Ticket"
 msgstr[1] "Tickets"
+
+msgid "TicketReminder|Assign tickets"
+msgstr "Assign tickets"
+
+msgid "TicketReminder|You have unassigned tickets for %{lan_party}."
+msgstr "You have unassigned tickets for %{lan_party}."
 
 msgid "TicketScanner|Already checked in"
 msgstr "Already checked in"

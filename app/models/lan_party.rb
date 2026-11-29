@@ -26,6 +26,8 @@ class LanParty < ApplicationRecord
   before_destroy :check_if_deletable, prepend: true
 
   # == Scopes ======================================================================
+  # Active lan parties that haven't ended yet
+  scope :active_and_not_over, -> { where(active: true).where(event_end: Time.zone.now..) }
 
   # == Class Methods ===============================================================
 

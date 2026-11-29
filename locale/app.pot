@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: app 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 07:12+0000\n"
-"PO-Revision-Date: 2026-11-29 07:12+0000\n"
+"POT-Creation-Date: 2026-11-29 11:15+0000\n"
+"PO-Revision-Date: 2026-11-29 11:15+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
@@ -2807,13 +2807,19 @@ msgstr ""
 msgid "SeatMap|User checked in"
 msgstr ""
 
-msgid "SeatMap|You have unassigned tickets, %{link} to assign your tickets!"
-msgstr ""
-
 msgid "SeatMap|You need to create at least 1 seat!"
 msgstr ""
 
 msgid "SeatMap|You need to select a seat category to add a seat!"
+msgstr ""
+
+msgid "SeatReminder|Pick a seat"
+msgstr ""
+
+msgid "SeatReminder|You cannot check in until you have picked a seat."
+msgstr ""
+
+msgid "SeatReminder|You have a ticket for %{lan_party} but have not picked a seat yet."
 msgstr ""
 
 msgid "Seatmap"
@@ -3299,6 +3305,12 @@ msgid "Ticket"
 msgid_plural "Tickets"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "TicketReminder|Assign tickets"
+msgstr ""
+
+msgid "TicketReminder|You have unassigned tickets for %{lan_party}."
+msgstr ""
 
 msgid "TicketScanner|Already checked in"
 msgstr ""
