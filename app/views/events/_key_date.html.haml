@@ -13,6 +13,6 @@
         = icon %i[far fa-clock]
         = event_date_times(event_date)
       - if event_date.location.present?
-        %span
+        %span.event-key-date-location{ title: event_date.location }
           = icon %i[fas fa-location-dot]
           = event_date.location

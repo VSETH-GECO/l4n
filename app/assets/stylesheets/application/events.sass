@@ -49,11 +49,21 @@
     font-size: 0.6rem
   .event-key-date-days
     font-size: 0.9rem
+  // Times and location stay on one line, a long location is truncated
+  // (the full location is in the title attribute)
   .event-key-date-meta
-    flex-direction: column
-    row-gap: 0
+    flex-wrap: nowrap
+    column-gap: 1rem
     margin-top: 0.1rem
-    font-size: 0.8rem
+    font-size: 0.7rem
+    white-space: nowrap
+    > span
+      flex-shrink: 0
+    > .event-key-date-location
+      flex-shrink: 1
+      min-width: 0
+      overflow: hidden
+      text-overflow: ellipsis
     .svg-inline--fa
       margin-right: 0.3rem
 
