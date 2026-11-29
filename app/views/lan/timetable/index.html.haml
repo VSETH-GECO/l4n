@@ -3,8 +3,8 @@
 - cache [I18n.locale, request.host, model] do
   .card.timetable-card
     -# The grid fills the card, without the padding of the card body
-    .card-body{ class: ('p-0' if model.times_set?) }
-      - if model.times_set?
+    .card-body{ class: ('p-0' if model.timetable_entries.any?) }
+      - if model.timetable_entries.any?
         = render 'shared/timetable', timetable: model
       - else
         .alert.alert-primary.mb-0= _('Timetable|No timetable available')

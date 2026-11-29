@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: app 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 12:24+0000\n"
-"PO-Revision-Date: 2026-11-29 12:24+0000\n"
+"POT-Creation-Date: 2026-11-29 12:55+0000\n"
+"PO-Revision-Date: 2026-11-29 12:55+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
@@ -688,10 +688,10 @@ msgstr ""
 msgid "Admin|Timetable"
 msgstr ""
 
-msgid "Admin|TimetableEntry|Timetable end: %{end}"
+msgid "Admin|TimetableEntry|Earliest possible: %{time}"
 msgstr ""
 
-msgid "Admin|TimetableEntry|Timetable start: %{start}"
+msgid "Admin|TimetableEntry|Latest possible: %{time}"
 msgstr ""
 
 msgid "Admin|Timetable|Category could not be created"
@@ -712,9 +712,6 @@ msgstr ""
 msgid "Admin|Timetable|Category successfully updated"
 msgstr ""
 
-msgid "Admin|Timetable|Could not be updated"
-msgstr ""
-
 msgid "Admin|Timetable|Entry could not be created"
 msgstr ""
 
@@ -731,9 +728,6 @@ msgid "Admin|Timetable|Entry successfully deleted"
 msgstr ""
 
 msgid "Admin|Timetable|Entry successfully updated"
-msgstr ""
-
-msgid "Admin|Timetable|Times are not set"
 msgstr ""
 
 msgid "Admin|Tournaments"
@@ -1645,6 +1639,12 @@ msgid "LanParty|Timetable"
 msgstr ""
 
 msgid "LanParty|Timetable enabled"
+msgstr ""
+
+msgid "LanParty|Timetable entries would end more than an hour after this"
+msgstr ""
+
+msgid "LanParty|Timetable entries would start more than an hour before this"
 msgstr ""
 
 msgid "LanParty|Total seats"
@@ -3594,9 +3594,7 @@ msgid "Ticket|status|created"
 msgstr ""
 
 msgid "Timetable"
-msgid_plural "Timetables"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "TimetableCategory"
 msgid_plural "TimetableCategories"
@@ -3623,19 +3621,25 @@ msgstr ""
 msgid "TimetableEntry|Link"
 msgstr ""
 
+msgid "TimetableEntry|Must not be earlier than %{time}"
+msgstr ""
+
+msgid "TimetableEntry|Must not be later than %{time}"
+msgstr ""
+
 msgid "TimetableEntry|Title"
 msgstr ""
 
-msgid "Timetable|End datetime"
+msgid "Timetable|LAN party ends"
+msgstr ""
+
+msgid "Timetable|LAN party starts"
 msgstr ""
 
 msgid "Timetable|No timetable available"
 msgstr ""
 
 msgid "Timetable|Nothing scheduled"
-msgstr ""
-
-msgid "Timetable|Start datetime"
 msgstr ""
 
 msgid "Tournament"

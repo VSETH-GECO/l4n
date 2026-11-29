@@ -11,12 +11,12 @@
           = f.input :entry_start,
                     as:    :datetime,
                     html5: true,
-                    hint:  _('Admin|TimetableEntry|Timetable start: %{start}') % { start: l(op.lan_party.timetable.start_datetime) }
+                    hint:  _('Admin|TimetableEntry|Earliest possible: %{time}') % { time: l(TimetableEntry.earliest_start(op.lan_party)) }
         .col-md-6
           = f.input :entry_end,
                     as:    :datetime,
                     html5: true,
-                    hint:  _('Admin|TimetableEntry|Timetable end: %{end}') % { end: l(op.lan_party.timetable.end_datetime) }
+                    hint:  _('Admin|TimetableEntry|Latest possible: %{time}') % { time: l(TimetableEntry.latest_end(op.lan_party)) }
       = f.association :timetable_category,
                       as:            :select,
                       include_blank: _('Form|Select|Blank'),

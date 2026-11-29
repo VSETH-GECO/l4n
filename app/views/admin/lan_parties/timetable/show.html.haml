@@ -2,12 +2,8 @@
   - content_for :header_buttons do
     = new_button TimetableCategory, href: new_admin_lan_party_timetable_category_path(model)
     = new_button TimetableEntry, href: new_admin_lan_party_timetable_entry_path(model)
-    = edit_button model, namespace: %i[admin lan_party]
 
 .card.timetable-card
   -# The grid fills the card, without the padding of the card body
-  .card-body{ class: ('p-0' if model.times_set?) }
-    - if model.times_set?
-      = render 'shared/timetable', timetable: model, editable: true
-    - else
-      .alert.alert-warning= _('Admin|Timetable|Times are not set')
+  .card-body.p-0
+    = render 'shared/timetable', timetable: model, editable: true

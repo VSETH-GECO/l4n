@@ -324,7 +324,7 @@ Rails.application.routes.draw do
           post :update_seats
         end
       end
-      resource :timetable, controller: 'lan_parties/timetable', only: %i[show edit update]
+      resource :timetable, controller: 'lan_parties/timetable', only: %i[show]
       resources :timetable_categories, controller: 'lan_parties/timetable_categories', only: %i[new create edit update destroy]
       resources :timetable_entries, controller: 'lan_parties/timetable_entries', only: %i[new create edit update destroy]
 

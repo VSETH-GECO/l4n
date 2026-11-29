@@ -13,6 +13,16 @@ module Operations::Admin::TimetableEntry
 
     model ::TimetableEntry
 
+    # The empty form starts at the LAN party, such that admins don't have to page
+    # through the date pickers to get there
+    def build_model
+      super
+      return if osparams.timetable_entry.present?
+
+      model.entry_start = lan_party.event_start
+      model.entry_end = lan_party.event_start + 1.hour
+    end
+
     def lan_party
       @lan_party ||= ::LanParty.find(osparams.lan_party_id)
     end

@@ -21,6 +21,7 @@ class LanParty < ApplicationRecord
   validates_boolean :users_may_have_multiple_tickets_assigned
   validates :event_start, presence: true
   validates :event_end, presence: true, comparison: { greater_than: :event_start }
+  validate :timetable_entries_within_event_times
 
   # == Hooks =======================================================================
   before_destroy :check_if_deletable, prepend: true
@@ -39,6 +40,21 @@ class LanParty < ApplicationRecord
 
   # == Private Methods =============================================================
   private
+
+  # The timetable entries must take place during the LAN party, give or take
+  # TimetableEntry::LAN_PARTY_MARGIN. Only checked for the times being changed,
+  # such that existing entries outside of them don't prevent editing anything
+  # else.
+  def timetable_entries_within_event_times
+    return if timetable.nil? || event_start.blank? || event_end.blank?
+
+    entries = timetable.timetable_entries
+    entries_too_early = will_save_change_to_event_start? && entries.exists?(entry_start: ...TimetableEntry.earliest_start(self))
+    entries_too_late = will_save_change_to_event_end? && entries.where(TimetableEntry.arel_table[:entry_end].gt(TimetableEntry.latest_end(self))).exists?
+
+    errors.add(:event_start, _('LanParty|Timetable entries would start more than an hour before this')) if entries_too_early
+    errors.add(:event_end, _('LanParty|Timetable entries would end more than an hour after this')) if entries_too_late
+  end
 
   def check_if_deletable
     throw :abort unless deleteable?

@@ -687,11 +687,11 @@ msgstr "Username of user to assign to"
 msgid "Admin|Timetable"
 msgstr "Timetable"
 
-msgid "Admin|TimetableEntry|Timetable end: %{end}"
-msgstr "Timetable end: %{end}"
+msgid "Admin|TimetableEntry|Earliest possible: %{time}"
+msgstr "Earliest possible: %{time}"
 
-msgid "Admin|TimetableEntry|Timetable start: %{start}"
-msgstr "Timetable start: %{start}"
+msgid "Admin|TimetableEntry|Latest possible: %{time}"
+msgstr "Latest possible: %{time}"
 
 msgid "Admin|Timetable|Category could not be created"
 msgstr "Category could not be created"
@@ -711,9 +711,6 @@ msgstr "Category successfully deleted"
 msgid "Admin|Timetable|Category successfully updated"
 msgstr "Category successfully updated"
 
-msgid "Admin|Timetable|Could not be updated"
-msgstr "Could not be updated"
-
 msgid "Admin|Timetable|Entry could not be created"
 msgstr "Entry could not be created"
 
@@ -731,9 +728,6 @@ msgstr "Entry successfully deleted"
 
 msgid "Admin|Timetable|Entry successfully updated"
 msgstr "Entry successfully updated"
-
-msgid "Admin|Timetable|Times are not set"
-msgstr "Times are not set"
 
 msgid "Admin|Tournaments"
 msgstr "Tournaments"
@@ -1645,6 +1639,12 @@ msgstr "Timetable"
 
 msgid "LanParty|Timetable enabled"
 msgstr "Timetable enabled"
+
+msgid "LanParty|Timetable entries would end more than an hour after this"
+msgstr "Timetable entries would end more than an hour after this"
+
+msgid "LanParty|Timetable entries would start more than an hour before this"
+msgstr "Timetable entries would start more than an hour before this"
 
 msgid "LanParty|Total seats"
 msgstr "Total seats"
@@ -3593,9 +3593,7 @@ msgid "Ticket|status|created"
 msgstr "Created"
 
 msgid "Timetable"
-msgid_plural "Timetables"
-msgstr[0] "Timetable"
-msgstr[1] "Timetables"
+msgstr "Timetable"
 
 msgid "TimetableCategory"
 msgid_plural "TimetableCategories"
@@ -3622,20 +3620,26 @@ msgstr "Entry start"
 msgid "TimetableEntry|Link"
 msgstr "Link"
 
+msgid "TimetableEntry|Must not be earlier than %{time}"
+msgstr "Must not be earlier than %{time}"
+
+msgid "TimetableEntry|Must not be later than %{time}"
+msgstr "Must not be later than %{time}"
+
 msgid "TimetableEntry|Title"
 msgstr "Title"
 
-msgid "Timetable|End datetime"
-msgstr "End datetime"
+msgid "Timetable|LAN party ends"
+msgstr "LAN party ends"
+
+msgid "Timetable|LAN party starts"
+msgstr "LAN party starts"
 
 msgid "Timetable|No timetable available"
 msgstr "No timetable available"
 
 msgid "Timetable|Nothing scheduled"
 msgstr "Nothing scheduled"
-
-msgid "Timetable|Start datetime"
-msgstr "Start datetime"
 
 msgid "Tournament"
 msgid_plural "Tournaments"

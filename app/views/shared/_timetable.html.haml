@@ -1,7 +1,8 @@
 -# Timetable grid, used by the public timetable and the admin panel.
 -#
 -# Locals:
--#   timetable: Timetable with times set
+-#   timetable: Timetable, shown with the times of its entries or, if it has none,
+-#              the times of its LAN party
 -#   editable:  Whether to show the edit and delete buttons of the admin panel
 -# haml-lint:disable InlineStyles
 :ruby
@@ -10,7 +11,7 @@
   edit_entries = editable && can?(:manage, TimetableEntry)
   entries = timetable.timetable_entries.order(:entry_start).to_a
   categories = timetable.timetable_categories.order(order: :asc).to_a
-  layout = Services::TimetableLayout.new(start_datetime: timetable.start_datetime, end_datetime: timetable.end_datetime, entries: entries)
+  layout = Services::TimetableLayout.new(start_datetime: timetable.lan_party.event_start, end_datetime: timetable.lan_party.event_end, entries: entries)
   grid_columns = categories.map { |category| "[category-#{category.id}] 1fr" }.join(' ')
 
 .schedule{ class: ('schedule-editable' if editable),
@@ -43,6 +44,10 @@
       - unless index.positive? && (layout.rows[index - 1].day? || layout.rows[index - 1].gap?)
         .time-line{ style: "grid-row: time-#{row.time.to_i};" }
 
+  -# Shades the margins before the start and after the end of the LAN party
+  .outside-lan-party{ style: "grid-row: 2 / #{layout.lan_party_start_line};" }
+  .outside-lan-party{ style: "grid-row: #{layout.lan_party_end_line} / -1;" }
+
   - entries.each do |entry|
     :ruby
       lane, lanes = layout.entry_lane(entry)
@@ -64,4 +69,12 @@
         .entry-actions
           = edit_button entry, namespace: %i[admin], icon_only: true, size: :sm
           = delete_button entry, namespace: %i[admin], icon_only: true, size: :sm
+
+  -# After the entries, such that the markers are drawn on top of them
+  .lan-party-marker.lan-party-marker-start{ style: "grid-row: #{layout.lan_party_start_line};" }
+    %span.lan-party-marker-label
+      = "#{_('Timetable|LAN party starts')} · #{l(timetable.lan_party.event_start, format: '%a %H:%M')}"
+  .lan-party-marker.lan-party-marker-end{ style: "grid-row: #{layout.lan_party_end_line};" }
+    %span.lan-party-marker-label
+      = "#{_('Timetable|LAN party ends')} · #{l(timetable.lan_party.event_end, format: '%a %H:%M')}"
 -# haml-lint:enable InlineStyles

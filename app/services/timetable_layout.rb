@@ -2,11 +2,14 @@ module Services
   # Computes the grid rows of the public timetable.
   #
   # Only the hours in which entries take place are shown, plus at least PADDING
-  # of empty time before and after them, rounded out to full hours. Empty
-  # stretches of at least MIN_GAP are collapsed into a single gap row. Because of
-  # the padding, entries never touch a gap row, so two entries on either side of
-  # one can't be mistaken for one long entry. Whenever a new day begins, a day
-  # row is inserted.
+  # of empty time before and after them, rounded out to full hours, and the
+  # margin before the start and after the end of the LAN party in which entries
+  # may take place as well (TimetableEntry::LAN_PARTY_MARGIN). Empty stretches of
+  # at least MIN_GAP are collapsed into a single gap row, including the ones
+  # between the start of the LAN party and the first entry and between the last
+  # entry and the end. Because of the padding, entries never touch a gap
+  # row, so two entries on either side of one can't be mistaken for one long
+  # entry. Whenever a new day begins, a day row is inserted.
   #
   # Each 15 minute slot starts at a grid line named `time-<epoch>`. Entries end
   # at lines named `end-<epoch>`. These are usually the same line, but they
@@ -41,19 +44,31 @@ module Services
     attr_reader :rows
     attr_reader :grid_template_rows
 
+    # `start_datetime` and `end_datetime` are the times of the LAN party.
     # `entries` must respond to `entry_start`, `entry_end` and
-    # `timetable_category_id`. If there are no entries, the whole range from
-    # `start_datetime` to `end_datetime` is shown.
-    def initialize(start_datetime:, end_datetime:, entries:)
+    # `timetable_category_id`.
+    def initialize(start_datetime:, end_datetime:, entries:, lan_party_margin: ::TimetableEntry::LAN_PARTY_MARGIN)
       @start_datetime = start_datetime
       @end_datetime = end_datetime
       @entries = entries
+      @lan_party_margin = lan_party_margin
       build
       assign_lanes
     end
 
     def first_date
       ranges.first.first.to_date
+    end
+
+    # Grid lines at which the start and the end of the LAN party are marked: at
+    # their time rounded to a slot or, if that is hidden in a gap, at the full
+    # hour next to the gap
+    def lan_party_start_line
+      marker_line(@start_datetime, @start_datetime.beginning_of_hour)
+    end
+
+    def lan_party_end_line
+      marker_line(@end_datetime, ceil_hour(@end_datetime))
     end
 
     def entry_grid_row(entry)
@@ -69,11 +84,15 @@ module Services
 
     private
 
-    # Visible time ranges as [from, to] pairs, aligned to full hours
+    # Visible time ranges as [from, to] pairs, aligned to full hours. The margins
+    # before the start and after the end of the LAN party are always shown: close
+    # to an entry, they extend its range, otherwise a gap row leads up to the
+    # first or away from the last entry.
     def ranges
       @ranges ||= begin
         intervals = @entries.map { |entry| [(entry.entry_start - PADDING).beginning_of_hour, ceil_hour(entry.entry_end + PADDING)] }
-        intervals = [[@start_datetime.beginning_of_hour, ceil_hour(@end_datetime)]] if intervals.empty?
+        intervals << [(@start_datetime - @lan_party_margin).beginning_of_hour, ceil_hour(@start_datetime)]
+        intervals << [@end_datetime.beginning_of_hour, ceil_hour(@end_datetime + @lan_party_margin)]
 
         intervals.sort.each_with_object([]) do |(from, to), merged|
           if merged.any? && from - merged.last.last < MIN_GAP
@@ -83,6 +102,11 @@ module Services
           end
         end
       end
+    end
+
+    def marker_line(time, fallback)
+      line = "end-#{time.round_nearest(SLOT.to_i).to_i}"
+      @line_names.include?(line) ? line : "end-#{fallback.to_i}"
     end
 
     def grid_start(entry)
@@ -133,6 +157,7 @@ module Services
       @rows = []
       @tracks = ['[categories] var(--timetable-header-height)']
       @pending_line_names = []
+      @line_names = Set.new
       date = first_date
 
       ranges.each_with_index do |(from, to), index|
@@ -157,12 +182,14 @@ module Services
       end
 
       @tracks << "[#{@pending_line_names.join(' ')}]"
+      @line_names.merge(@pending_line_names)
       @grid_template_rows = @tracks.join(' ')
     end
 
     def add_row(type, time, height, line_names, end_time: nil)
       @rows << Row.new(type, time, end_time)
       @tracks << "[#{(@pending_line_names + line_names).join(' ')}] #{height}"
+      @line_names.merge(@pending_line_names + line_names)
       @pending_line_names = []
     end
   end

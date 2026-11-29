@@ -2,6 +2,9 @@ class TimetableEntry < ApplicationRecord
   # == Attributes ==================================================================
 
   # == Constants ===================================================================
+  # How long before the start and after the end of the LAN party entries may take
+  # place, e.g. for the entrance opening before the start
+  LAN_PARTY_MARGIN = 1.hour
 
   # == Associations ================================================================
   belongs_to :timetable_category, touch: true
@@ -13,13 +16,20 @@ class TimetableEntry < ApplicationRecord
   validates :entry_start, presence: true
   validates :entry_end, presence: true, comparison: { greater_than: :entry_start }
   validate :entry_end_sensible
-  validate :within_timetable_bounds
+  validate :within_lan_party_times
 
   # == Hooks =======================================================================
 
   # == Scopes ======================================================================
 
   # == Class Methods ===============================================================
+  def self.earliest_start(lan_party)
+    lan_party.event_start - LAN_PARTY_MARGIN
+  end
+
+  def self.latest_end(lan_party)
+    lan_party.event_end + LAN_PARTY_MARGIN
+  end
 
   # == Instance Methods ============================================================
 
@@ -38,14 +48,14 @@ class TimetableEntry < ApplicationRecord
     errors.add(:entry_end, 'TimetableEntry|End should be at least 1 hour after start')
   end
 
-  # Our entries should be within the bounds of the timetable
-  def within_timetable_bounds
-    # Don't do anything if the bounds of the timetable aren't set
-    return unless timetable.times_set?
+  # Entries must take place during the LAN party, give or take LAN_PARTY_MARGIN
+  def within_lan_party_times
+    return if entry_start.blank? || entry_end.blank? || timetable_category.blank?
 
-    # Check that the times lie within the timetable
-    errors.add(:entry_start, 'TimetableEntry|Start before timetable start') if entry_start < timetable.start_datetime
+    earliest_start = self.class.earliest_start(timetable.lan_party)
+    latest_end = self.class.latest_end(timetable.lan_party)
 
-    errors.add(:entry_end, 'TimetableEntry|End after timetable end') if entry_end > timetable.end_datetime
+    errors.add(:entry_start, _('TimetableEntry|Must not be earlier than %{time}') % { time: I18n.l(earliest_start) }) if entry_start < earliest_start
+    errors.add(:entry_end, _('TimetableEntry|Must not be later than %{time}') % { time: I18n.l(latest_end) }) if entry_end > latest_end
   end
 end
