@@ -2,13 +2,20 @@ module Services
   # Arranges the entries of each category of the timetable within its column.
   #
   # Overlapping entries are put side by side into lanes, by which the column of
-  # the category is widened, such that all entries have the same width. Entries
-  # that can be overlapped (`overlappable`) don't get a lane of their own: they
-  # are put into the lane in which they overlap the fewest entries and are
-  # drawn below them. Entries drawn over them are indented one level further
-  # than the most indented of them they overlap in the same lane, such that a
-  # strip of each entry below stays visible. Overlappable entries overlapping
-  # each other are indented the same way, in the order of their start.
+  # the category is widened, such that all entries have the same width. The
+  # number of lanes only depends on the entries that can't be overlapped:
+  # entries that can be overlapped (`overlappable`) don't get a lane of their
+  # own, but other entries are drawn over them if no lane is free.
+  #
+  # In the order of their start, entries go into the leftmost lane that is free.
+  # If none is free, entries that can't be overlapped go into the leftmost lane
+  # in which only overlappable entries take place and are drawn over them,
+  # while overlappable entries go into the lane with the fewest entries.
+  #
+  # Entries drawn over others are indented one level further than the most
+  # indented of them they overlap in the same lane, such that a strip of each
+  # entry below stays visible. Overlappable entries overlapping each other are
+  # indented the same way, in the order of their start.
   #
   # Entries must respond to `entry_start`, `entry_end`, `timetable_category_id`
   # and `overlappable`.
@@ -20,10 +27,10 @@ module Services
       @drawing_order = []
 
       entries.group_by(&:timetable_category_id).each do |category_id, category_entries|
-        overlappable, normal = category_entries.partition(&:overlappable)
-        overlappable = sort(overlappable)
-        assign_lanes(category_id, sort(normal))
-        place_overlappable(overlappable, normal, category_lanes(category_id))
+        sorted = sort(category_entries)
+        overlappable, normal = sorted.partition(&:overlappable)
+        @category_lanes[category_id] = count_lanes(normal)
+        assign_lanes(sorted, category_lanes(category_id))
         assign_indents(overlappable, normal)
         @drawing_order.concat(overlappable, normal)
       end
@@ -58,29 +65,41 @@ module Services
       entries.sort_by { |entry| [grid_start(entry), grid_end(entry)] }
     end
 
-    # Puts each entry into the first lane that is free at its start
-    def assign_lanes(category_id, entries)
+    # Number of lanes needed such that the given entries never share a lane
+    def count_lanes(entries)
       lane_ends = []
 
       entries.each do |entry|
         lane = lane_ends.index { |lane_end| lane_end <= grid_start(entry) } || lane_ends.size
         lane_ends[lane] = grid_end(entry)
-        @lanes[entry] = lane
       end
 
-      @category_lanes[category_id] = [lane_ends.size, 1].max
+      [lane_ends.size, 1].max
     end
 
-    # Puts each overlappable entry into the lane in which it overlaps the fewest
-    # entries, preferring the leftmost
-    def place_overlappable(overlappable, normal, lane_count)
-      placed = normal.dup
+    # Puts the entries, in the order of their start, into lanes as described in
+    # the class comment
+    def assign_lanes(entries, lane_count)
+      placed = []
 
-      overlappable.each do |entry|
-        @lanes[entry] = (0...lane_count).min_by do |lane|
-          [placed.count { |other| overlap_in_lane?(other, entry, lane) }, lane]
+      entries.each do |entry|
+        # The entries in each lane that still take place at the start of the entry
+        running = (0...lane_count).map do |lane|
+          placed.select { |other| @lanes[other] == lane && grid_end(other) > grid_start(entry) }
         end
+
+        @lanes[entry] = running.index(&:empty?) || fallback_lane(entry, running)
         placed << entry
+      end
+    end
+
+    def fallback_lane(entry, running)
+      if entry.overlappable
+        running.each_index.min_by { |lane| [running[lane].size, lane] }
+      else
+        # Always exists, as there are as many lanes as entries that can't be
+        # overlapped take place at the same time
+        running.index { |others| others.all?(&:overlappable) }
       end
     end
 

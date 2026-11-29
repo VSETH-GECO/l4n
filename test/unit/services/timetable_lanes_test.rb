@@ -22,17 +22,28 @@ module Unit
 
         assert_equal 2, lanes.category_lanes(1)
         assert_equal [0, 2], [lanes.lane(background), lanes.lanes(background)]
-        # Only the entry in the same lane is drawn over it
-        assert_equal([0, 1, 0, 0], entries.map { |e| lanes.indent(e) })
+        # The first goes into the free lane, the second over the overlappable entry
+        assert_equal([0, 1, 0, 0], entries.map { |e| lanes.lane(e) })
+        assert_equal([0, 0, 1, 0], entries.map { |e| lanes.indent(e) })
       end
 
-      test 'overlappable entries go into the lane in which they overlap the fewest entries' do
+      test 'earlier entries go into the leftmost free lane, also if they can be overlapped' do
         background = entry('21:30', '23:45', overlappable: true)
         entries = [entry('18:30', '21:00'), entry('19:00', '21:30'), background, entry('23:00', '23:59')]
         lanes = ::Services::TimetableLanes.new(entries)
 
-        assert_equal([0, 1, 1, 0], entries.map { |e| lanes.lane(e) })
+        assert_equal([0, 1, 0, 1], entries.map { |e| lanes.lane(e) })
         assert_equal([0, 0, 0, 0], entries.map { |e| lanes.indent(e) })
+      end
+
+      test 'overlappable entries without a free lane go into the lane with the fewest entries' do
+        entries = [entry('18:00', '22:00'), entry('18:00', '20:00', category: 1), entry('18:30', '19:30', overlappable: true),
+                   entry('19:00', '21:00', overlappable: true)]
+        lanes = ::Services::TimetableLanes.new(entries)
+
+        # Entries starting at the same time are ordered by their end
+        assert_equal 2, lanes.category_lanes(1)
+        assert_equal([1, 0, 0, 1], entries.map { |e| lanes.lane(e) })
       end
 
       test 'overlappable entries overlapping each other are indented in the order of their start' do
