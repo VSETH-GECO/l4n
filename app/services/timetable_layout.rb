@@ -18,7 +18,8 @@ module Services
   # midnight doesn't stretch over the following day row.
   class TimetableLayout
     SLOT = 15.minutes
-    SLOT_HEIGHT = '1.125rem'.freeze
+    SLOT_HEIGHT_REM = 1.125
+    SLOT_HEIGHT = "#{SLOT_HEIGHT_REM}rem".freeze
     DAY_ROW_HEIGHT = 'var(--timetable-header-height)'.freeze
     MIN_GAP = 3.hours
     PADDING = 30.minutes
@@ -86,6 +87,11 @@ module Services
     # overlapping entries is split into.
     def entry_lane(entry)
       @lanes.fetch(entry)
+    end
+
+    # Number of slots (rows) the entry spans
+    def entry_slots(entry)
+      ((grid_end(entry) - grid_start(entry)) / SLOT).to_i
     end
 
     private

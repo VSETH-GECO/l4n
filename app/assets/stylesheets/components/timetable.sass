@@ -119,15 +119,18 @@
   font-size: .8125rem
 
 // == Entries =====================================================================
-// --lane and --lanes are set per entry, see Services::TimetableLayout#entry_lane
+// --lane, --lanes and --title-lines are set per entry, see
+// Services::TimetableLayout#entry_lane and TimetableHelper#timetable_entry_title_lines.
+// The sizes in rem used to compute the latter are mirrored in TimetableHelper.
 .entry
-  --entry-gap: 2px
+  --entry-gap: .125rem
   display: flex
   flex-direction: column
   overflow: hidden
   width: calc(100% / var(--lanes) - var(--entry-gap))
   margin: var(--entry-gap) 0 0 calc(100% * var(--lane) / var(--lanes) + var(--entry-gap) / 2)
-  padding: .375rem .75rem
+  // Less padding at the sides of narrow entries, in percent of the column
+  padding: .375rem clamp(.375rem, 4%, .75rem)
   background-color: $secondary
   border-left: 3px solid tint-color($secondary, 45%)
   border-radius: .25rem
@@ -142,10 +145,19 @@ a.entry
     background-color: shade-color($secondary, 25%)
     color: white
 
+// Cut off with an ellipsis after the lines that fit, such that the time stays
+// visible. Words are only broken if they don't fit on a line, with hyphens.
 .entry-title
+  display: -webkit-box
+  -webkit-box-orient: vertical
+  -webkit-line-clamp: var(--title-lines)
+  flex-shrink: 1
+  min-height: 0
+  overflow: hidden
   font-weight: 600
-  line-height: 1.25
-  overflow-wrap: anywhere
+  line-height: 1.25rem
+  overflow-wrap: break-word
+  hyphens: auto
 
 .entry-icon
   margin-left: .35em
@@ -153,7 +165,9 @@ a.entry
   opacity: .8
 
 .entry-time
+  flex-shrink: 0
   font-size: .8125rem
+  line-height: 1.125rem
   opacity: .85
 
 // Margins before the start and after the end of the LAN party, drawn over the

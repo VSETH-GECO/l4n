@@ -134,6 +134,13 @@ module Unit
         assert_equal at('2026-10-30 16:45'), slots.last.time
       end
 
+      def test_entry_slots_are_rounded_like_the_grid
+        entries = [entry('2026-10-30 18:00', '2026-10-30 19:00'), entry('2026-10-30 18:05', '2026-10-30 20:50', 2)]
+        layout = build_layout(entries)
+
+        assert_equal([4, 11], entries.map { |e| layout.entry_slots(e) })
+      end
+
       def test_short_gaps_are_kept
         layout = build_layout([entry('2026-10-30 14:00', '2026-10-30 15:00'), entry('2026-10-30 17:00', '2026-10-30 18:00')],
                               from: '2026-10-30 14:00', to: '2026-10-30 18:00')

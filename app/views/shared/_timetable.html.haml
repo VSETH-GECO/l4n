@@ -62,7 +62,7 @@
     = content_tag(link_options.any? ? :a : :div,
                   class: 'entry',
                   title: entry.title,
-                  style: "grid-column: category-#{entry.timetable_category_id}; grid-row: #{layout.entry_grid_row(entry)}; --lane: #{lane}; --lanes: #{lanes};",
+                  style: "grid-column: category-#{entry.timetable_category_id}; grid-row: #{layout.entry_grid_row(entry)}; --lane: #{lane}; --lanes: #{lanes}; --title-lines: #{timetable_entry_title_lines(layout, entry)};",
                   **link_options) do
       .entry-title
         = entry.title
