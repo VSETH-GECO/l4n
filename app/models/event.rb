@@ -9,10 +9,16 @@ class Event < ApplicationRecord
 
   # == Validations =================================================================
   validates :title, presence: true, length: { maximum: 255 }
+  # Discord IDs (snowflakes) are numeric
+  validates :discord_guild_id, format: { with: /\A\d+\z/ }, allow_nil: true
+  validate :discord_description_fits
   validates_boolean :published
   validate :minimum_one_date
 
   # == Hooks =======================================================================
+  normalizes :discord_guild_id, with: ->(value) { value.strip.presence }
+  # Browsers submit line breaks as \r\n, which would count as two characters
+  normalizes :discord_description, with: ->(value) { value.gsub("\r\n", "\n").strip.presence }
 
   # == Scopes ======================================================================
 
@@ -35,8 +41,22 @@ class Event < ApplicationRecord
     past_dates.order('event_dates.end_date DESC').first
   end
 
+  def discord_description_max_length
+    Services::Discord::ScheduledEventPayload.max_text_length(self)
+  end
+
   # == Private Methods =============================================================
   private
+
+  # The limit depends on the length of the link to the event that's appended
+  def discord_description_fits
+    return if discord_description.blank?
+
+    max_length = discord_description_max_length
+    return if discord_description.length <= max_length
+
+    errors.add(:discord_description, _('Event|Is too long (maximum is %{count} characters)') % { count: max_length })
+  end
 
   def minimum_one_date
     errors.add(:event_dates, _('Event|You need to add at least one date')) if event_dates.count < 1 && event_dates.empty?

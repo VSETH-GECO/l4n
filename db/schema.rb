@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_21_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -77,6 +77,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_150000) do
     t.index ["user_id"], name: "index_carts_on_user_id", unique: true
   end
 
+  create_table "discord_scheduled_events", force: :cascade do |t|
+    t.bigint "event_date_id"
+    t.string "guild_id", null: false
+    t.string "discord_id", null: false
+    t.string "payload_digest"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["discord_id"], name: "index_discord_scheduled_events_on_discord_id", unique: true
+    t.index ["event_date_id"], name: "index_discord_scheduled_events_on_event_date_id", unique: true
+  end
+
   create_table "event_dates", force: :cascade do |t|
     t.datetime "start_date", null: false
     t.datetime "end_date", null: false
@@ -93,6 +104,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_150000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "published", default: false, null: false
+    t.string "discord_guild_id"
+    t.text "discord_sync_error"
+    t.text "discord_description"
   end
 
   create_table "feature_flags", force: :cascade do |t|
@@ -657,6 +671,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_150000) do
   add_foreign_key "cart_items", "carts"
   add_foreign_key "cart_items", "product_variants"
   add_foreign_key "carts", "users"
+  add_foreign_key "discord_scheduled_events", "event_dates", on_delete: :nullify
   add_foreign_key "event_dates", "events"
   add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_grants", "users", column: "resource_owner_id"

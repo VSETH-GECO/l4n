@@ -7,9 +7,16 @@ module Operations::Admin::Event
         opt :published
         opt :description
         opt :event_dates_attributes
+        opt :discord_guild_id
+        opt :discord_description
       end
     end
 
     model ::Event
+
+    def perform
+      super
+      ::DiscordSyncJob.enqueue_for(model.id)
+    end
   end
 end

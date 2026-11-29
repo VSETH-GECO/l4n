@@ -5,6 +5,8 @@ class EventDate < ApplicationRecord
 
   # == Associations ================================================================
   belongs_to :event
+  # The reference is nullified by the database when the date is deleted, see Operations::Discord::SyncEvents
+  has_one :discord_scheduled_event, dependent: nil
 
   # == Validations =================================================================
   validates :start_date, presence: true

@@ -1201,6 +1201,20 @@ msgstr "No columns"
 msgid "Datagrid|No results"
 msgstr "No results"
 
+msgid "DiscordScheduledEvent"
+msgid_plural "DiscordScheduledEvents"
+msgstr[0] "Discord scheduled event"
+msgstr[1] "Discord scheduled events"
+
+msgid "DiscordScheduledEvent|Payload digest"
+msgstr "Payload digest"
+
+msgid "Discord|All details: %{url}"
+msgstr "All details: %{url}"
+
+msgid "Discord|Not synced: outside of production, only servers whose name starts with \"%{prefix}\" are used"
+msgstr "Not synced: outside of production, only servers whose name starts with \"%{prefix}\" are used"
+
 msgid "Doorkeeper/application"
 msgstr "OAuth Application"
 
@@ -1314,17 +1328,41 @@ msgid_plural "Event|%{count} more dates"
 msgstr[0] "%{count} more date"
 msgstr[1] "%{count} more dates"
 
+msgid "Event|%{name} (bot lacks the \"Manage Events\" permission)"
+msgstr "%{name} (bot lacks the \"Manage Events\" permission)"
+
 msgid "Event|Add event date"
 msgstr "Add event date"
 
 msgid "Event|All events"
 msgstr "All events"
 
+msgid "Event|Could not load the Discord servers of the bot"
+msgstr "Could not load the Discord servers of the bot"
+
 msgid "Event|Description"
 msgstr "Description"
 
+msgid "Event|Discord description"
+msgstr "Discord description"
+
+msgid "Event|Discord server"
+msgstr "Discord server"
+
+msgid "Event|Discord sync error"
+msgstr "Discord sync error"
+
+msgid "Event|Do not sync to Discord"
+msgstr "Do not sync to Discord"
+
 msgid "Event|Happening now"
 msgstr "Happening now"
+
+msgid "Event|Is too long (maximum is %{count} characters)"
+msgstr "Is too long (maximum is %{count} characters)"
+
+msgid "Event|Last Discord sync failed:"
+msgstr "Last Discord sync failed:"
 
 msgid "Event|Last end"
 msgstr "Last end"
@@ -1347,8 +1385,14 @@ msgstr "Next location"
 msgid "Event|Next start"
 msgstr "Next start"
 
+msgid "Event|Optional. Shown on Discord instead of the description above, which is otherwise shortened to fit. A link to the event page is always added below."
+msgstr "Optional. Shown on Discord instead of the description above, which is otherwise shortened to fit. A link to the event page is always added below."
+
 msgid "Event|Published"
 msgstr "Published"
+
+msgid "Event|Published future dates are created as events on this Discord server"
+msgstr "Published future dates are created as events on this Discord server"
 
 msgid "Event|Read more"
 msgstr "Read more"
@@ -1367,6 +1411,9 @@ msgstr "Today"
 
 msgid "Event|Tomorrow"
 msgstr "Tomorrow"
+
+msgid "Event|Unknown Discord server (%{id})"
+msgstr "Unknown Discord server (%{id})"
 
 msgid "Event|You need to add at least one date"
 msgstr "You need to add at least one date"

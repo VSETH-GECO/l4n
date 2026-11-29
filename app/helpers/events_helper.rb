@@ -37,4 +37,19 @@ module EventsHelper
     text = CGI.unescapeHTML(strip_tags(Services::Markdown.render(event.description))).squish
     truncate(text, length: length, separator: ' ')
   end
+
+  # Options for the Discord server select of the event form: all servers the bot
+  # is a member of. Servers where the bot lacks the permission to manage events
+  # are disabled. The currently selected server is always kept, even if the bot
+  # left it or the Discord API is unavailable.
+  def discord_guild_select_options(event, guilds)
+    options = (guilds || []).sort_by { |guild| guild.name.downcase }.map do |guild|
+      label = guild.can_manage_events ? guild.name : _('Event|%{name} (bot lacks the "Manage Events" permission)') % { name: guild.name }
+      [label, guild.id, { disabled: !guild.can_manage_events && guild.id != event.discord_guild_id }]
+    end
+
+    options.unshift([_('Event|Unknown Discord server (%{id})') % { id: event.discord_guild_id }, event.discord_guild_id]) if event.discord_guild_id.present? && options.none? { |option| option[1] == event.discord_guild_id }
+
+    options
+  end
 end

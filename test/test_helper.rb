@@ -32,6 +32,28 @@ class ApplicationTest < ActiveSupport::TestCase
     end
   end
 
+  teardown do
+    restore_figaro_env
+  end
+
+  # Overrides a Figaro setting for the current test. Figaro looks keys up in
+  # ENV case-insensitively and config/application.yml may add lowercase
+  # duplicates, so all variants are replaced. Pass nil to unset the setting.
+  def override_figaro_env(key, value)
+    @figaro_env_backup ||= {}
+    ::ENV.select { |k, _| k.casecmp?(key) }.each do |k, v|
+      @figaro_env_backup[k] = v unless @figaro_env_backup.key?(k)
+      ::ENV.delete(k)
+    end
+    @figaro_env_backup[key.upcase] = nil unless @figaro_env_backup.key?(key.upcase)
+    ::ENV[key.upcase] = value
+  end
+
+  def restore_figaro_env
+    @figaro_env_backup&.each { |k, v| ::ENV[k] = v }
+    @figaro_env_backup = nil
+  end
+
   def store(key, value)
     test_data[key] = value
   end

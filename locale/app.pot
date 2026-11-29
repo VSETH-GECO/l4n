@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: app 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 18:50+0000\n"
-"PO-Revision-Date: 2026-11-22 18:50+0000\n"
+"POT-Creation-Date: 2026-11-29 05:31+0000\n"
+"PO-Revision-Date: 2026-11-29 05:31+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
@@ -1202,6 +1202,20 @@ msgstr ""
 msgid "Datagrid|No results"
 msgstr ""
 
+msgid "DiscordScheduledEvent"
+msgid_plural "DiscordScheduledEvents"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "DiscordScheduledEvent|Payload digest"
+msgstr ""
+
+msgid "Discord|All details: %{url}"
+msgstr ""
+
+msgid "Discord|Not synced: outside of production, only servers whose name starts with \"%{prefix}\" are used"
+msgstr ""
+
 msgid "Doorkeeper/application"
 msgstr ""
 
@@ -1315,16 +1329,40 @@ msgid_plural "Event|%{count} more dates"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Event|%{name} (bot lacks the \"Manage Events\" permission)"
+msgstr ""
+
 msgid "Event|Add event date"
 msgstr ""
 
 msgid "Event|All events"
 msgstr ""
 
+msgid "Event|Could not load the Discord servers of the bot"
+msgstr ""
+
 msgid "Event|Description"
 msgstr ""
 
+msgid "Event|Discord description"
+msgstr ""
+
+msgid "Event|Discord server"
+msgstr ""
+
+msgid "Event|Discord sync error"
+msgstr ""
+
+msgid "Event|Do not sync to Discord"
+msgstr ""
+
 msgid "Event|Happening now"
+msgstr ""
+
+msgid "Event|Is too long (maximum is %{count} characters)"
+msgstr ""
+
+msgid "Event|Last Discord sync failed:"
 msgstr ""
 
 msgid "Event|Last end"
@@ -1348,7 +1386,13 @@ msgstr ""
 msgid "Event|Next start"
 msgstr ""
 
+msgid "Event|Optional. Shown on Discord instead of the description above, which is otherwise shortened to fit. A link to the event page is always added below."
+msgstr ""
+
 msgid "Event|Published"
+msgstr ""
+
+msgid "Event|Published future dates are created as events on this Discord server"
 msgstr ""
 
 msgid "Event|Read more"
@@ -1367,6 +1411,9 @@ msgid "Event|Today"
 msgstr ""
 
 msgid "Event|Tomorrow"
+msgstr ""
+
+msgid "Event|Unknown Discord server (%{id})"
 msgstr ""
 
 msgid "Event|You need to add at least one date"

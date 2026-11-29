@@ -4,19 +4,56 @@ import EasyMDE from 'easymde';
 import Sweetalert2 from 'sweetalert2';
 import Translations from './translations';
 
+// Toolbar buttons for markdown that Discord can render (data-toolbar="discord")
+const DISCORD_TOOLBAR = [
+  'bold', 'italic', 'strikethrough', 'heading', '|', 'quote', 'code', 'unordered-list', 'ordered-list',
+  'clean-block', '|', 'link', '|', 'preview'
+];
+
 export default class MarkdownEditor extends EasyMDE {
   // Constructs our markdown editor, which extends the EasyMDE editor
   constructor(domElement) {
-    super({
-      toolbar: MarkdownEditor.constructToolbar(),
+    const discord = domElement.dataset.toolbar === 'discord';
+    const options = {
+      element: domElement,
+      toolbar: MarkdownEditor.constructToolbar(discord ? DISCORD_TOOLBAR : null),
       promptURLs: true,
       spellChecker: false,
       previewRender: MarkdownEditor.previewRender,
       minHeight: '150px',
       autoDownloadFontAwesome: false
-    });
+    };
+
+    let counter = null;
+    if (domElement.dataset.maxLength) {
+      counter = MarkdownEditor.characterCounter(parseInt(domElement.dataset.maxLength, 10), domElement);
+      options.status = [counter];
+    }
+
+    super(options);
 
     this.previewUrl = domElement.dataset.previewUrl;
+    if (counter) {
+      counter.editor = this;
+    }
+  }
+
+  // Status bar item showing the used characters, e.g. "120 / 850", which
+  // turns red above the maximum. Counts code points, like the server does.
+  // EasyMDE renders the status bar while it is constructed, so the initial
+  // value is taken from the textarea and later ones from the editor.
+  static characterCounter(maxLength, domElement) {
+    const counter = { className: 'characters', editor: null };
+    const update = (element) => {
+      const text = counter.editor ? counter.editor.value() : domElement.value;
+      const length = [...text].length;
+      element.textContent = `${length} / ${maxLength}`;
+      element.classList.toggle('text-danger', length > maxLength);
+    };
+
+    counter.defaultValue = update;
+    counter.onUpdate = update;
+    return counter;
   }
 
   // Render the markdown for preview.
@@ -84,8 +121,19 @@ export default class MarkdownEditor extends EasyMDE {
   }
 
 
-  // Constructs the toolbar, with the correct methods and localized titles
-  static constructToolbar() {
+  // Constructs the toolbar, with the correct methods and localized titles.
+  // If names are given, only those buttons (and '|' separators) are shown.
+  static constructToolbar(names = null) {
+    const toolbar = MarkdownEditor.fullToolbar();
+    if (!names) {
+      return toolbar;
+    }
+
+    const buttons = Object.fromEntries(toolbar.filter(item => item !== '|').map(item => [item.name, item]));
+    return names.map(name => name === '|' ? name : buttons[name]);
+  }
+
+  static fullToolbar() {
     return [
       {
         name: 'bold',

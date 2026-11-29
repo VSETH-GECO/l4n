@@ -20,6 +20,10 @@ every 15.minutes do
   runner 'Operations::Session::ExpireOld.run'
 end
 
+every 15.minutes do
+  runner 'Operations::Discord::SyncEvents.run'
+end
+
 every 4.hours do
   runner 'Rails.cache.cleanup'
 end
