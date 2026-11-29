@@ -55,7 +55,7 @@ module Services
       end
 
       def self.link_line(event)
-        "📋 #{_('Discord|All details: %{url}') % { url: event_url(event) }}"
+        "🔗 #{_('Discord|All details: %{url}') % { url: event_url(event) }}"
       end
 
       # New events have no ID yet. Only the length of the ID matters here (for the
