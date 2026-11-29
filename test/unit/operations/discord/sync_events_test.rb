@@ -39,7 +39,7 @@ module Unit
               body['name'] == 'LAN Night' &&
               body['entity_type'] == 3 &&
               body['entity_metadata'] == { 'location' => 'CAB' } &&
-              body['description'] == "Bring your PC\n\n📋 All details: https://l4n.example.com/events/#{event.id}" &&
+              body['description'] == "Bring your PC\n\n🔗 All details: https://l4n.example.com/events/#{event.id}" &&
               !body.key?('image')
           end
           assert_equal 1, ::DiscordScheduledEvent.count

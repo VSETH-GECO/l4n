@@ -66,7 +66,7 @@ module Unit
       end
 
       def link(event)
-        "📋 All details: https://l4n.example.com/events/#{event.id}"
+        "🔗 All details: https://l4n.example.com/events/#{event.id}"
       end
 
       def create_event(attrs = {})
